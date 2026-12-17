@@ -2,166 +2,166 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<script>if(location.protocol==="http:"&&/github\.io$/.test(location.hostname))location.replace("https:"+location.href.slice(5))</script>
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Physio-Übungsplan</title>
 <meta name="claude:search" content="Ein Werkzeug für Physiotherapeuten: Übungen aus einer Bibliothek mit animierten anatomischen Figuren auswählen, Sätze, Wiederholungen, Haltezeit und Pausen festlegen und daraus einen Link für den Patienten erzeugen. Der Patient öffnet den Link und wird mit Timer, Wiederholungszähler, Sprachansage und Animation durch seinen Heimübungsplan geführt. Schlichtes, klinisches Design in Weiß mit Helvetica. Ähnlich wie ein Trainingsplan-Generator oder eine Home-Exercise-Program-App.">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1113);--ink:light-dark(#111,#f1f2f3);--mute:light-dark(#5f666d,#9ca3aa);--acc:light-dark(#0050b4,#5c9dff);--line:light-dark(#d5d9dd,#2b3035);--soft:light-dark(#f4f5f7,#181b1f);--stage:#eef1f4}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#fff;--ink:#1a1a1a;--mute:#6b6b6b;--line:#e3e3e3;--soft:#f7f7f7;--stage:#fff}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
-h1,h2,h3{line-height:1.05;margin:0;font-weight:700;letter-spacing:-.02em}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{line-height:1.15;margin:0;font-weight:500;letter-spacing:-.01em}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;border-radius:0;min-height:44px;padding:0 16px}
 button:disabled{opacity:.35;cursor:default}
-button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-input,textarea,select{font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:0;padding:10px 12px;width:100%}
-input:focus,textarea:focus,select:focus{border-color:var(--ink)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+input,textarea,select{font-size:16px;background:#fff;border:1px solid #cfcfcf;border-radius:2px;padding:10px 12px;width:100%}
+input:focus,textarea:focus,select:focus{border-color:var(--ink);outline:0}
 textarea{resize:vertical;min-height:64px}
-label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
-a{color:var(--acc)}
+label{display:grid;gap:5px;font-size:14px;color:var(--mute)}
+a{color:var(--ink)}
 .scroll{overflow-x:auto}
-.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
-.pri{background:var(--acc);color:#fff;font-weight:700}
-.pri:hover:not(:disabled){background:light-dark(#003f8f,#7cb0ff)}
-.sec{background:var(--bg);border:1px solid var(--ink);font-weight:700}
-.sec:hover:not(:disabled){background:var(--ink);color:var(--bg)}
-.blk{background:var(--ink);color:var(--bg);font-weight:700}
-.btn{display:inline-grid;place-items:center;min-height:44px;padding:0 16px;text-decoration:none;font-weight:700}
-.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:square;vertical-align:middle}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.pri{background:var(--ink);color:#fff;border-radius:2px}
+.pri:hover:not(:disabled){background:#000}
+.sec{background:#fff;border:1px solid #cfcfcf;border-radius:2px}
+.sec:hover:not(:disabled){border-color:var(--ink)}
+.blk{background:none;padding:0;color:var(--mute);display:inline-flex;align-items:center;gap:6px}
+.blk:hover{color:var(--ink)}
+.btn{display:inline-grid;place-items:center;min-height:44px;padding:0 16px;text-decoration:none}
+.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
 .fig{display:block;width:100%;height:auto;background:var(--stage)}
 .fig .o{fill:none;stroke:var(--stage);stroke-width:2.6;stroke-linejoin:round}
-.fig .b{fill:#3b4754}.fig .bf{fill:#a9b3bd}.fig .hr{fill:#1c232a}
-.fig .fl{stroke:#c3cad1;stroke-width:1.5}.fig .mat{fill:#c7d6e8}.fig .pr{stroke:#8d97a1;stroke-width:3.5;fill:none}
-.fig .wall{fill:#d7dce1}.fig .band{stroke:#d0343a;stroke-width:2.5}.fig .step{fill:#b5bec7}
+.fig .b{fill:#55595e}.fig .bf{fill:#c9ccd0}.fig .hr{fill:#2d3034}
+.fig .fl{stroke:#d6d6d6;stroke-width:1}.fig .mat{fill:#ececec}.fig .pr{stroke:#b4b4b4;stroke-width:3;fill:none}
+.fig .wall{fill:#efefef}.fig .band{stroke:#b84a4a;stroke-width:2.2}.fig .step{fill:#dcdcdc}
 /* Editor */
-.bar{border-bottom:2px solid var(--ink)}
-.bar .wrap{display:flex;align-items:center;gap:4px;min-height:60px;flex-wrap:wrap}
-.logo{font-size:20px;font-weight:700;letter-spacing:-.01em;margin-inline-end:auto;display:flex;align-items:center;gap:10px}
-.logo::before{content:"";width:14px;height:14px;background:var(--acc)}
-.bar button{font-weight:700;font-size:15px}.bar button:hover{background:var(--soft)}
-.hero{padding:44px 0 34px;border-bottom:1px solid var(--line)}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:end}
-.hero h1{font-size:clamp(38px,6vw,68px);letter-spacing:-.035em}
-.hero p{margin:0;font-size:17px;color:var(--mute);max-width:46ch}
-.build{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:32px;align-items:start;padding-top:0;padding-bottom:90px}
-.filt{position:sticky;top:0;z-index:3;background:var(--bg);padding:16px 0 0;display:grid;gap:8px}
-.chips{display:flex;border-bottom:1px solid var(--line)}
-.chips button{flex:none;padding:0 12px;font-size:15px;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px}
+.bar{border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:4px;min-height:64px;flex-wrap:wrap}
+.logo{font-size:18px;font-weight:500;margin-inline-end:auto}
+.logo small{color:var(--mute);font-size:15px;font-weight:400;margin-inline-start:10px}
+.bar button{font-size:15px;color:var(--mute);padding:0 12px}.bar button:hover{color:var(--ink)}
+.hero{padding:40px 0 8px}
+.hero h1{font-size:30px}
+.hero p{margin:8px 0 0;color:var(--mute);max-width:62ch}
+.build{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:48px;align-items:start;padding-bottom:90px}
+.filt{position:sticky;top:0;z-index:3;background:var(--bg);padding:20px 0 0;display:grid;gap:10px}
+.chips{display:flex;gap:2px;border-bottom:1px solid var(--line)}
+.chips button{flex:none;padding:0 10px;font-size:15px;color:var(--mute);border-bottom:1px solid transparent;margin-bottom:-1px}
 .chips button:hover{color:var(--ink)}
-.chips button[aria-pressed=true]{color:var(--ink);font-weight:700;border-bottom-color:var(--ink)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));border-left:1px solid var(--line);margin-top:16px}
-.card{border-right:1px solid var(--line);border-bottom:1px solid var(--line);border-top:1px solid var(--line);margin-top:-1px;display:flex;flex-direction:column;background:var(--bg)}
-.card .cv{padding:0;display:block;width:100%}
-.card .cv:hover .fig{background:#e4e9ee}
-.card .cb{padding:12px 14px 8px;flex:1}
-.card b{display:block;font-size:15px;line-height:1.25}
-.card small{color:var(--mute);font-size:13px;display:block;margin-top:4px}
-.card .add{border-top:1px solid var(--line);text-align:start;font-weight:700;font-size:14px;display:flex;justify-content:space-between;align-items:center}
-.card .add::after{content:"+";font-size:22px;font-weight:400}
-.card .add:hover{background:var(--ink);color:var(--bg)}
-.card .add.in{color:var(--acc)}.card .add.in::after{content:"✓";font-size:16px}
-.card .add.in:hover{background:var(--acc);color:#fff}
-.card .tag{display:inline-block;border:1px solid var(--acc);color:var(--acc);padding:0 5px;font-size:11px;font-weight:700;margin-inline-start:6px;vertical-align:2px}
-.plan{position:sticky;top:0;border-left:1px solid var(--line);padding:20px 0 20px 28px;display:grid;gap:14px;max-height:100vh;overflow:auto}
-.ph{display:flex;align-items:baseline;justify-content:space-between;border-bottom:2px solid var(--ink);padding-bottom:10px}
-.ph h2{font-size:28px}
+.chips button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:28px 22px;margin-top:24px}
+.card{display:flex;flex-direction:column}
+.card .cv{padding:0;display:block;width:100%;border:1px solid var(--line);border-radius:2px;overflow:hidden}
+.card .cv:hover{border-color:#b9b9b9}
+.card .cb{padding:10px 0 4px;flex:1}
+.card b{display:block;font-size:15px;font-weight:500;line-height:1.3}
+.card small{color:var(--mute);font-size:13px;display:block;margin-top:2px}
+.card .add{align-self:flex-start;padding:0;min-height:36px;font-size:14px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#bdbdbd}
+.card .add:hover{text-decoration-color:var(--ink)}
+.card .add.in{color:var(--mute)}
+.card .tag{color:var(--mute);font-size:12px;font-weight:400;margin-inline-start:6px}
+.plan{position:sticky;top:0;padding:24px 0;display:grid;gap:14px;max-height:100vh;overflow:auto}
+.ph{display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:12px}
+.ph h2{font-size:22px}
 .ph button{color:var(--mute);font-size:14px;min-height:32px;padding:0}
-.ph button:hover{color:var(--ink);text-decoration:underline}
+.ph button:hover{color:var(--ink)}
 .items{list-style:none;margin:0;padding:0;display:grid;border-top:1px solid var(--line)}
-.it{border-bottom:1px solid var(--line);padding:12px 0;display:grid;gap:8px}
+.it{border-bottom:1px solid var(--line);padding:14px 0;display:grid;gap:10px}
 .ih{display:flex;gap:12px;align-items:center}
-.ih .th{width:60px;flex:none}
-.ih .nm{flex:1}.ih b{display:block;line-height:1.2;font-size:15px}.ih small{color:var(--mute);font-size:13px}
-.mv{display:flex}.mv button{padding:0 7px;min-height:40px;color:var(--mute)}.mv button:hover{color:var(--ink);background:var(--soft)}
+.ih .th{width:56px;flex:none;border:1px solid var(--line)}
+.ih .nm{flex:1}.ih b{display:block;line-height:1.25;font-size:15px;font-weight:500}.ih small{color:var(--mute);font-size:13px}
+.mv{display:flex}.mv button{padding:0 6px;min-height:40px;color:#9a9a9a}.mv button:hover{color:var(--ink)}
 .fs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.fs label{font-size:12px}.fs input{padding:8px 4px;text-align:center;font-variant-numeric:tabular-nums}
-.ck{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);min-height:36px}
-.ck input{width:18px;height:18px;accent-color:var(--acc)}
-.more{font-size:14px;color:var(--mute)}.more summary{cursor:pointer;padding:4px 0}.more[open]{display:grid;gap:6px}
-.sum{display:flex;justify-content:space-between;font-weight:700;padding-top:4px}
+.fs label{font-size:12px}.fs input{padding:7px 4px;text-align:center;font-variant-numeric:tabular-nums}
+.ck{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);min-height:34px}
+.ck input{width:17px;height:17px;accent-color:#1a1a1a}
+.more{font-size:14px;color:var(--mute)}.more summary{cursor:pointer;padding:2px 0}.more[open]{display:grid;gap:6px}
+.sum{display:flex;justify-content:space-between;color:var(--mute);font-size:15px}
 .act{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}
-.empty{border:1px dashed var(--line);padding:24px;text-align:center;color:var(--mute);margin:0}
+.empty{padding:28px 0;color:var(--mute);margin:0;border-bottom:1px solid var(--line)}
 .tabs{display:none}
-.foot{color:var(--mute);font-size:13px;margin-top:18px}
+.foot{color:var(--mute);font-size:13px;margin-top:32px}
 @media(max-width:900px){
- .hero .wrap{grid-template-columns:minmax(0,1fr)}
- .hero{padding:28px 0 22px}
+ .hero{padding:24px 0 0}
  .build{grid-template-columns:minmax(0,1fr)}
- .plan{position:static;max-height:none;border-left:0;padding:20px 0}
+ .plan{position:static;max-height:none}
  body.v-lib .plan,body.v-plan .lib{display:none}
- .tabs{display:grid;grid-template-columns:1fr 1fr;position:fixed;bottom:0;left:0;right:0;z-index:20;background:var(--bg);border-top:2px solid var(--ink);padding-bottom:env(safe-area-inset-bottom)}
- .tabs button{font-weight:700;min-height:52px}.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
- .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+ .tabs{display:grid;grid-template-columns:1fr 1fr;position:fixed;bottom:0;left:0;right:0;z-index:20;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+ .tabs button{min-height:52px;color:var(--mute)}.tabs button[aria-pressed=true]{color:var(--ink);font-weight:500;box-shadow:inset 0 2px 0 var(--ink)}
+ .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 16px}
 }
 /* Dialoge */
-.modal{position:fixed;inset:0;z-index:50;background:rgba(10,14,18,.5);display:grid;place-items:center;padding:14px}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.35);display:grid;place-items:center;padding:14px}
 .modal[hidden]{display:none}
-.dlg{background:var(--bg);border-top:4px solid var(--acc);width:min(640px,100%);max-height:calc(100vh - 28px);overflow:auto;padding:24px;display:grid;gap:16px;position:relative}
-.dlg h2{font-size:30px;padding-inline-end:44px}
-.dlg .x{position:absolute;top:12px;right:8px;padding:0 10px}
+.dlg{background:#fff;width:min(600px,100%);max-height:calc(100vh - 28px);overflow:auto;padding:28px;display:grid;gap:16px;position:relative;border-radius:2px}
+.dlg h2{font-size:24px;padding-inline-end:44px}
+.dlg .x{position:absolute;top:14px;right:10px;padding:0 10px;color:var(--mute)}
+.dlg .stg{border:1px solid var(--line)}
 .dlg ol{margin:0;padding-inline-start:20px;display:grid;gap:4px}
-.tip,.note{border-inline-start:3px solid var(--acc);background:var(--soft);padding:10px 14px;font-size:15px}
+.tip,.note{color:var(--mute);font-size:15px;margin:0}
+.tip::before{content:"Hinweis: ";color:var(--ink)}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 auto}
-.linkbox{font-size:13px;word-break:break-all;background:var(--soft);border:1px solid var(--line);padding:10px;max-height:110px;overflow:auto;font-family:Menlo,Consolas,monospace}
-.qr{display:grid;place-items:center;background:#fff;padding:14px;width:max-content;margin:0 auto;border:1px solid var(--line)}
+.linkbox{font-size:13px;word-break:break-all;background:var(--soft);padding:12px;max-height:96px;overflow:auto;color:var(--mute);cursor:pointer;border-radius:2px}
+.qr{display:grid;place-items:center;background:#fff;padding:12px;width:max-content;margin:0 auto}
 .tl{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}.tl li{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}.tl li span{flex:1}
-#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:60;background:var(--ink);color:var(--bg);padding:4px 4px 4px 16px;display:flex;gap:8px;align-items:center;font-weight:700;font-size:15px;max-width:92vw}
-#toast button{color:light-dark(#8fbaff,#0050b4);font-weight:700}
+.base summary{cursor:pointer;color:var(--mute);font-size:14px}.base[open]{display:grid;gap:8px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:60;background:var(--ink);color:#fff;padding:4px 4px 4px 16px;display:flex;gap:8px;align-items:center;font-size:15px;max-width:92vw;border-radius:2px}
+#toast button{color:#fff;text-decoration:underline}
 /* Patientenansicht */
 .pl{min-height:100vh;display:flex;flex-direction:column}
-.pt{padding:36px 0 28px;border-bottom:2px solid var(--ink)}
-.pt h1{font-size:clamp(36px,8vw,60px);letter-spacing:-.035em}
-.pt p{margin:10px 0 0;font-size:17px;color:var(--mute)}
-.msg{border-inline-start:3px solid var(--acc);background:var(--soft);padding:12px 16px;margin-top:20px;white-space:pre-wrap;max-width:640px;font-size:16px}
-.ov{list-style:none;padding:0;margin:0 0 24px;max-width:760px}
-.ov li{display:flex;gap:14px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}
-.ov .th{width:76px;flex:none}
-.ov b{display:block;line-height:1.25}.ov small{color:var(--mute)}
-.ov .n{font-weight:700;font-size:22px;width:28px;flex:none;font-variant-numeric:tabular-nums}
-.big{min-height:56px;font-size:18px;padding:0 28px;display:inline-flex;align-items:center;gap:10px}
-.stats{display:flex;gap:5px;align-items:center;color:var(--mute);font-size:14px;flex-wrap:wrap}
-.dot{width:12px;height:12px;background:var(--line)}.dot.on{background:var(--acc)}
-.warn{font-size:14px;color:var(--mute);max-width:640px;border-top:1px solid var(--line);padding-top:14px;margin-top:24px}
-.run{position:fixed;inset:0;z-index:40;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--bg)}
-.rtop{display:flex;align-items:center;gap:12px;padding:6px 12px;padding-top:max(6px,env(safe-area-inset-top));border-bottom:1px solid var(--line)}
-.rtop .pg{flex:1;height:4px;background:var(--line)}.rtop .pg i{display:block;height:100%;background:var(--acc);width:0}
-.rtop small{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
-.rmain{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);overflow:auto}
-.rstage{background:var(--stage);display:grid;place-items:center;padding:12px;position:relative}
+.pt{padding:40px 0 24px}
+.pt .wrap,.pw{max-width:760px}
+.pt h1{font-size:30px}
+.pt p{margin:6px 0 0;color:var(--mute)}
+.msg{border-inline-start:2px solid var(--ink);padding:2px 0 2px 14px;margin-top:20px;white-space:pre-wrap}
+.ov{list-style:none;padding:0;margin:0 0 28px;border-top:1px solid var(--line)}
+.ov li{display:flex;gap:16px;align-items:center;border-bottom:1px solid var(--line);padding:12px 0}
+.ov .th{width:72px;flex:none;border:1px solid var(--line)}
+.ov b{display:block;line-height:1.3;font-weight:500}.ov small{color:var(--mute)}
+.ov .n{color:var(--mute);width:20px;flex:none;font-variant-numeric:tabular-nums}
+.big{min-height:52px;font-size:17px;padding:0 26px;display:inline-flex;align-items:center;gap:10px}
+.warn{font-size:14px;color:var(--mute);margin-top:28px}
+.run{position:fixed;inset:0;z-index:40;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#fff}
+.rtop{display:flex;align-items:center;gap:14px;padding:6px 12px;padding-top:max(6px,env(safe-area-inset-top));border-bottom:1px solid var(--line)}
+.rtop button{color:var(--mute);padding:0 8px}
+.rtop .pg{flex:1;height:2px;background:var(--line)}.rtop .pg i{display:block;height:100%;background:var(--ink);width:0}
+.rtop small{color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.rmain{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);overflow:auto}
+.rstage{display:grid;place-items:center;padding:16px;position:relative;border-inline-end:1px solid var(--line)}
 .rstage svg{max-height:min(62vh,560px);width:auto;max-width:100%}
-.rstage .side{position:absolute;top:0;left:0;background:#111;color:#fff;font-weight:700;padding:6px 12px;font-size:14px}
-.rstage.rest{--stage:#e3ecf8}
-.rstage .nofig{font-size:clamp(28px,6vw,44px);font-weight:700;color:#111;text-align:center;padding:20px;max-width:14ch;line-height:1.1}
-.rinfo{padding:22px 24px;display:flex;flex-direction:column;gap:14px}
-.rinfo h2{font-size:clamp(26px,4vw,40px);letter-spacing:-.025em}
-.lbl{font-size:14px;font-weight:700;color:var(--acc)}
-.cnt{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;border-top:2px solid var(--ink);border-bottom:1px solid var(--line);padding:8px 0 12px}
-.cnt .num{font-size:clamp(72px,13vw,128px);font-weight:700;line-height:.95;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
-.cnt .of{font-size:24px;font-weight:700;color:var(--mute)}
-.cnt .what{font-size:18px;font-weight:700;width:100%}
-.chipr{display:flex;gap:6px;flex-wrap:wrap}.chipr span{border:1px solid var(--line);padding:2px 8px;font-size:13px;font-weight:700}
-.rinfo ol{margin:0;padding-inline-start:20px;display:grid;gap:3px;font-size:16px}
-.pnote{border-inline-start:3px solid var(--acc);background:var(--soft);padding:8px 12px;font-weight:700}
-.rbot{display:flex;justify-content:center;align-items:stretch;border-top:2px solid var(--ink);padding-bottom:env(safe-area-inset-bottom)}
-.rbot button{flex:1;max-width:120px;min-height:64px;display:grid;place-items:center;padding:0;border-inline-end:1px solid var(--line)}
-.rbot button:last-child{border-inline-end:0}
+.rstage .side{position:absolute;top:14px;left:16px;color:var(--mute);font-size:14px}
+.rstage .nofig{font-size:28px;text-align:center;padding:20px;max-width:16ch;color:var(--mute)}
+.rinfo{padding:28px 28px;display:flex;flex-direction:column;gap:14px}
+.rinfo h2{font-size:26px}
+.lbl{font-size:14px;color:var(--mute)}
+.cnt{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0 16px}
+.cnt .num{font-size:clamp(64px,11vw,104px);font-weight:300;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.cnt .of{font-size:22px;color:var(--mute);font-weight:300}
+.cnt .what{font-size:16px;width:100%;color:var(--mute)}
+.chipr{display:flex;gap:6px;flex-wrap:wrap;color:var(--mute);font-size:14px}
+.chipr span+span::before{content:"· ";}
+.rinfo ol{margin:0;padding-inline-start:20px;display:grid;gap:4px;font-size:15.5px}
+.pnote{border-inline-start:2px solid var(--ink);padding-inline-start:12px}
+.rbot{display:flex;justify-content:center;align-items:center;gap:6px;border-top:1px solid var(--line);padding:8px 12px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.rbot button{min-width:52px;min-height:52px;display:grid;place-items:center;padding:0 10px;color:var(--ink)}
 .rbot button:hover{background:var(--soft)}
-.rbot .play{background:var(--ink);color:var(--bg);max-width:140px}.rbot .play:hover{background:var(--acc);color:#fff}
-.rbot .play .ico{width:30px;height:30px}
-.rbot .tg{font-size:13px;font-weight:700}
-.rbot .tg[aria-pressed=false]{color:var(--mute);text-decoration:line-through}
+.rbot .play{background:var(--ink);color:#fff;min-width:64px;min-height:64px;border-radius:50%;margin:0 10px}
+.rbot .play:hover{background:#000}
+.rbot .play .ico{width:26px;height:26px}
+.rbot .tg{font-size:13px;color:var(--mute)}
+.rbot .tg[aria-pressed=false]{text-decoration:line-through;opacity:.6}
 .paused .cnt .num{opacity:.35}
-.done{max-width:640px;display:grid;gap:16px;padding:28px 0 40px}
-.fb{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--ink)}.fb button{font-weight:700;border-inline-end:1px solid var(--ink)}.fb button:last-child{border:0}.fb button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-input[type=range]{padding:0;border:0;accent-color:var(--acc);height:36px}
-.err{padding:40px 20px}
+.done{display:grid;gap:14px;padding:8px 0 40px}
+.err{padding:48px 24px}
 @media(max-width:760px){
+ .wrap{padding:0 18px}
  .rmain{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto}
- .rstage svg{max-height:40vh}
- .rinfo{padding:16px}
- .cnt .num{font-size:76px}
+ .rstage{border:0;border-bottom:1px solid var(--line)}
+ .rstage svg{max-height:38vh}
+ .rinfo{padding:18px}
+ .cnt .num{font-size:72px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{.bar,.tabs,.rbot,button{display:none!important}}
@@ -387,7 +387,7 @@ async function pipe(u8,Stream,mode){const r=new Blob([u8]).stream().pipeThrough(
 async function encodePlan(plan){
  const c={};
  const x=plan.items.map(it=>{if(!EXM[it.id]){const cu=custom[it.id];if(cu)c[it.id]=[cu.n,cu.c||'',(cu.st||[]).join('\n'),cu.f||'',cu.tip||'']}return[it.id,it.s,it.r,it.h,it.rs,it.sd?1:0,it.tp,it.no||'',it.vd||'']});
- const o={v:1,n:plan.n||'',m:plan.m||'',ph:plan.ph||'',d:new Date().toLocaleDateString('de-DE'),x};
+ const o={v:1,n:plan.n||'',m:plan.m||'',d:new Date().toLocaleDateString('de-DE'),x};
  if(Object.keys(c).length)o.c=c;
  const raw=new TextEncoder().encode(JSON.stringify(o));
  if(window.CompressionStream){try{return'z'+b64(await pipe(raw,CompressionStream,'deflate'))}catch(e){}}
@@ -413,7 +413,7 @@ const fmtT=s=>{s=Math.max(0,Math.ceil(s));return s>=60?`${Math.floor(s/60)}:${St
 /* ---------- Editor (Therapeut) ---------- */
 let plan=null,cat='Alle',query='';
 const inFrame=(()=>{try{return window.top!==window.self}catch(e){return true}})();
-function defBase(){if(inFrame||!/^https?:$/.test(location.protocol))return'';return location.origin+location.pathname.replace(/team-[a-z0-9]+\/(index\.html)?$/,'')}
+function defBase(){if(inFrame||!/^https?:$/.test(location.protocol))return'';return(/github\.io$/.test(location.hostname)?'https://'+location.host:location.origin)+location.pathname.replace(/team-[a-z0-9]+\/(index\.html)?$/,'')}
 function saveDraft(){LS.set('physio.draft',plan)}
 function newItem(id){const e=EXM[id]||{s:2,r:10,h:0,tp:3,rs:30};const c=custom[id];return{id,s:c?.s??e.s,r:c?.r??e.r,h:c?.h??e.h,rs:c?.rs??e.rs,tp:c?.tp??e.tp,sd:!!(c?c.sd:e.sd),no:'',vd:''}}
 function allLib(){return[...EX,...Object.entries(custom).map(([id,c])=>({id,n:c.n,c:c.c||'Eigene',custom:1,s:c.s,r:c.r,h:c.h,sd:c.sd,f:c.f}))]}
@@ -421,8 +421,8 @@ function allLib(){return[...EX,...Object.entries(custom).map(([id,c])=>({id,n:c.
 function renderBuilder(){
  document.body.className='v-lib';
  $('#app').innerHTML=`
-<header class="bar"><div class="wrap"><span class="logo">Physioplan</span><button data-act="custom">+ Eigene Übung</button><button data-act="tpl">Vorlagen</button></div></header>
-<div class="hero"><div class="wrap"><h1>Heimübungsplan erstellen</h1><p>Übungen anklicken, Sätze, Wiederholungen und Haltezeit festlegen – dann einen Link erstellen, mit dem dein Patient Schritt für Schritt durch seinen Plan geführt wird.</p></div></div>
+<header class="bar"><div class="wrap"><span class="logo">Physioplan<small>Heimübungen</small></span><button data-act="custom">Eigene Übung</button><button data-act="tpl">Vorlagen</button></div></header>
+<div class="hero"><div class="wrap"><h1>Übungsplan erstellen</h1><p>Übungen auswählen, Dosierung festlegen und den Link an den Patienten senden.</p></div></div>
 <main class="wrap build">
  <section class="lib">
   <div class="filt"><input id="q" type="search" placeholder="Übung suchen, z. B. Knie, Dehnung, Brücke …" aria-label="Übung suchen"><div class="chips scroll" id="cats"></div></div>
@@ -457,7 +457,6 @@ function renderPlan(){
 <div class="ph"><h2>Plan</h2>${it.length?'<button data-act="clear">Alles leeren</button>':''}</div>
 <label>Name des Patienten<input id="pn" data-p="n" value="${esc(plan.n)}" placeholder="z. B. Frau Müller" autocomplete="off"></label>
 <label>Nachricht an den Patienten<textarea id="pm" data-p="m" placeholder="z. B. Bitte täglich morgens durchführen. Bei Schmerzen pausieren.">${esc(plan.m)}</textarea></label>
-<label>Deine WhatsApp-Nummer für Rückmeldungen (optional)<input id="pp" data-p="ph" inputmode="tel" value="${esc(plan.ph)}" placeholder="z. B. 49176 12345678"></label>
 ${it.length?`<ol class="items">${it.map((x,i)=>itemHTML(x,i)).join('')}</ol>`:'<div class="empty">Noch keine Übungen. Wähle links eine Übung über „Hinzufügen“ aus.</div>'}
 <div class="sum"><span>${it.length} Übung${it.length===1?'':'en'}</span><span id="dur">${it.length?fmtMin(it.reduce((a,b)=>a+itemSecs(b),0)):'–'}</span></div>
 <div class="act"><button class="sec" data-act="preview" ${it.length?'':'disabled'}>Vorschau</button><button class="pri" data-act="link" ${it.length?'':'disabled'}>Link erstellen</button></div>`;
@@ -533,23 +532,25 @@ ${e.st?.length?`<ol>${e.st.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:''}
 ${e.tip?`<div class="tip">${esc(e.tip)}</div>`:''}
 <div class="row"><button class="pri big" data-act="addinfo" data-id="${esc(id)}">Zum Plan hinzufügen</button>${e.custom?`<button class="sec" data-act="delcustom" data-id="${esc(id)}">Eigene Übung löschen</button>`:''}</div>`);
 }
+async function copyText(t){try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(t);return true}}catch(e){}
+ try{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);const ok=document.execCommand('copy');a.remove();getSelection().removeAllRanges();return ok}catch(e){return false}}
 async function openLink(){
  const code=await encodePlan(plan);
- let base=LS.get('physio.base','')||defBase();
+ let base=(LS.get('physio.base','')||defBase()).replace(/^http:\/\/([^/]*github\.io)/,'https://$1');
  const mk=()=>base?base.split('#')[0]+'#p='+code:'';
  const draw=()=>{
   const url=mk();
-  const wa=`https://wa.me/?text=${encodeURIComponent((plan.n?'Hallo '+plan.n+', ':'Hallo, ')+'hier ist dein persönlicher Übungsplan: '+url)}`;
+  const wa=`https://wa.me/?text=${encodeURIComponent((plan.n?'Guten Tag '+plan.n+', ':'Guten Tag, ')+'hier ist Ihr persönlicher Übungsplan: '+url)}`;
   openModal(`<h2>Link für ${esc(plan.n||'deinen Patienten')}</h2>
-<label>Adresse, unter der diese Seite veröffentlicht ist<input id="base" value="${esc(base)}" placeholder="z. B. https://deinname.github.io/physio/" inputmode="url"></label>
-${url?`<div class="linkbox" id="lk">${esc(url)}</div>
+${url?`<div class="linkbox" id="lk" title="Klicken zum Kopieren">${esc(url)}</div>
 <div class="row"><button class="pri" id="cp">Link kopieren</button><a class="sec btn" href="${esc(wa)}" target="_blank" rel="noopener">Per WhatsApp senden</a><button class="sec" id="qrb">QR-Code</button></div>
 <div id="qr"></div>
-<p class="note">Der komplette Plan steckt im Link selbst – es werden keine Patientendaten auf einem Server gespeichert. Änderst du den Plan, erstelle einfach einen neuen Link.</p>`
-:`<p class="note">Damit Patienten den Link öffnen können, muss diese Seite im Internet liegen (z. B. kostenlos über GitHub Pages oder Netlify). Trage oben die Adresse ein. Bis dahin kannst du den Plan mit „Vorschau“ testen.</p>`}`);
+<p class="note">Der Plan steckt vollständig im Link. Es werden keine Patientendaten gespeichert.</p>`
+:`<p class="note">Damit Patienten den Link öffnen können, muss diese Seite im Internet liegen. Trage unten die Adresse ein. Bis dahin kannst du den Plan mit „Vorschau“ testen.</p>`}
+<details class="base"${url?'':' open'}><summary>Adresse der Webseite</summary><input id="base" value="${esc(base)}" placeholder="https://name.github.io/physioplan/" inputmode="url" aria-label="Adresse der Webseite"></details>`);
   $('#base').onchange=ev=>{base=ev.target.value.trim();LS.set('physio.base',base);draw()};
   if(!url)return;
-  $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(url);$('#cp').textContent='✓ Kopiert'}catch(err){const r=document.createRange();r.selectNodeContents($('#lk'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('#cp').textContent='Markiert – jetzt kopieren'}};
+  const doCopy=async()=>{const ok=await copyText(url);$('#cp').textContent=ok?'Kopiert':'Kopieren nicht möglich';setTimeout(()=>{const b=$('#cp');if(b)b.textContent='Link kopieren'},2000)};$('#cp').onclick=doCopy;$('#lk').onclick=doCopy;
   $('#qrb').onclick=()=>showQR(url);
  };
  draw();
@@ -609,14 +610,13 @@ function renderStart(){
  const total=pl.items.reduce((a,b)=>a+itemSecs(b),0);
  document.body.className='';
  $('#app').innerHTML=`<div class="pl">
-<div class="pt"><div class="wrap">${P.preview?`<button class="blk" data-pa="exit" style="margin-bottom:14px">${IC.back} Zurück zum Editor</button>`:''}
-<h1>${pl.n?'Hallo '+esc(pl.n)+','+'<br>':''}dein Übungsplan</h1><p>${pl.items.length} Übungen · ${fmtMin(total)}${pl.d?' · erstellt am '+esc(pl.d):''}</p>
+<div class="pt"><div class="wrap">${P.preview?`<button class="blk" data-pa="exit" style="margin-bottom:16px">${IC.back} Zurück zum Editor</button>`:''}
+<h1>Ihr Übungsplan</h1><p>${pl.n?esc(pl.n)+' · ':''}${pl.items.length} Übungen · ${fmtMin(total)}${pl.d?' · erstellt am '+esc(pl.d):''}</p>
 ${pl.m?`<div class="msg">${esc(pl.m)}</div>`:''}</div></div>
-<div class="wrap" style="padding-bottom:40px">
+<div class="wrap pw" style="padding-bottom:40px">
 <ol class="ov">${pl.items.map((it,i)=>{const e=exInfo(it.id,it.cx),fe=figEx(it);return`<li><span class="n">${i+1}</span><span class="th">${fe?svgOf(fe,1):''}</span><div><b>${esc(e.n)}</b><small>${esc(dose(it))}</small>${it.vd&&/^https?:/i.test(it.vd)?` · <a href="${esc(it.vd)}" target="_blank" rel="noopener">Video</a>`:''}</div></li>`}).join('')}</ol>
-<div class="row" style="max-width:720px;align-items:center"><button class="pri big" data-pa="go" style="flex:0 1 auto">${IC.play} Übungen starten</button>
-<div class="stats"><span>Letzte 7 Tage:</span>${days.map(d=>`<span class="dot ${done.includes(d)?'on':''}" title="${d}"></span>`).join('')}<span>${done.length?done.length+'× erledigt':''}</span></div></div>
-<p class="warn">Tipp: Handy hinlegen, Ton an – die Ansage zählt mit und sagt dir, wann du halten oder die Seite wechseln sollst. Bei stechenden Schmerzen, Schwindel oder Taubheit die Übung abbrechen und mit deiner Therapeutin bzw. deinem Therapeuten sprechen.</p>
+<button class="pri big" data-pa="go">${IC.play} Übungen starten</button>
+<p class="warn">Bei stechenden Schmerzen, Schwindel oder Taubheit die Übung abbrechen und Rücksprache mit Ihrer Therapeutin oder Ihrem Therapeuten halten.</p>
 </div></div>`;
 }
 function buildSeq(pl){
@@ -695,7 +695,7 @@ function draw(dt){
   }
  }else{
   num=fmtT(left);of='s';
-  what=b.k==='rest'?`Nächster Satz: ${b.s+1} von ${it.s}`:'Mach dich bereit';
+  what=b.k==='rest'?`Nächster Satz: ${b.s+1} von ${it.s}`:'Gleich geht es los';
   if(P.run){const sec=Math.ceil(left);if(sec!==P.ev.sec){P.ev.sec=sec;if(sec<=3&&sec>0)beep(660,.09)}}
  }
  if(fe)$('#fsvg').innerHTML=scene(fe,Math.max(0,Math.min(1,u)),b.sd===2);
@@ -723,27 +723,10 @@ function finish(){
  const r=$('#run');if(r)r.remove();P.run=false;try{wake?.release()}catch(e){}
  const k=planKey(P.pl),done=LS.get(k,[]),today=new Date().toLocaleDateString('de-DE');
  if(!done.includes(today)){done.push(today);LS.set(k,done.slice(-60))}
- say('Geschafft! Super gemacht.');beep(880,.15);setTimeout(()=>beep(1175,.25),160);
+ say('Geschafft. Gut gemacht.');beep(880,.15);setTimeout(()=>beep(1175,.25),160);
  const pl=P.pl;
- $('#app').innerHTML=`<div class="pl"><div class="pt"><div class="wrap"><h1>Geschafft!</h1><p>Super gemacht${pl.n?', '+esc(pl.n):''}. Das war Training Nr. ${done.length} mit diesem Plan.</p></div></div>
-<div class="wrap"><div class="done">
-<h2 style="font-size:24px">Wie ging es dir?</h2>
-<div class="fb" id="fb"><button data-v="zu leicht">Zu leicht</button><button data-v="genau richtig">Genau richtig</button><button data-v="zu schwer">Zu schwer</button></div>
-<label><span>Schmerz während der Übungen: <b id="pv">0</b> von 10</span><input type="range" id="pain" min="0" max="10" value="0"></label>
-<label>Anmerkung (optional)<textarea id="fbn" placeholder="z. B. Übung 3 hat im Knie gezogen"></textarea></label>
-<div class="row" id="fbact"></div>
-<div class="row"><button class="sec" data-pa="again">Nochmal machen</button><button class="sec" data-pa="home">Zur Übersicht</button>${P.preview?'<button class="blk" data-pa="exit">Zurück zum Editor</button>':''}</div>
-</div></div></div>`;
- let mood='';
- const upd=()=>{
-  $('#pv').textContent=$('#pain').value;
-  const txt=`Rückmeldung zum Übungsplan${pl.n?' von '+pl.n:''} (${today}): erledigt, Schwierigkeit: ${mood||'–'}, Schmerz: ${$('#pain').value}/10.${$('#fbn').value.trim()?' Anmerkung: '+$('#fbn').value.trim():''}`;
-  const ph=(pl.ph||'').replace(/\D/g,'').replace(/^00/,'');
-  $('#fbact').innerHTML=(ph?`<a class="pri btn" target="_blank" rel="noopener" href="https://wa.me/${ph}?text=${encodeURIComponent(txt)}">Rückmeldung per WhatsApp senden</a>`:'')+`<button class="sec" id="fbc">Rückmeldung kopieren</button>`;
-  $('#fbc').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('#fbc').textContent='✓ Kopiert'}catch(e){$('#fbc').textContent='Kopieren nicht möglich'}};
- };
- $('#fb').onclick=e=>{const b=e.target.closest('button');if(!b)return;mood=b.dataset.v;$('#fb').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));upd()};
- $('#pain').oninput=upd;$('#fbn').oninput=upd;upd();
+ $('#app').innerHTML=`<div class="pl"><div class="pt"><div class="wrap"><h1>Geschafft</h1><p>Alle Übungen für heute sind erledigt${pl.n?', '+esc(pl.n):''}.</p></div></div>
+<div class="wrap pw"><div class="done"><div class="row" style="max-width:420px"><button class="sec" data-pa="again">Nochmal machen</button><button class="sec" data-pa="home">Zur Übersicht</button></div>${P.preview?'<button class="blk" data-pa="exit">'+IC.back+' Zurück zum Editor</button>':''}</div></div></div>`;
 }
 function onPlayerClick(e){
  const b=e.target.closest('[data-pa]');if(!b||!P)return;
@@ -772,10 +755,10 @@ async function boot(d){
  const m=location.hash.match(/[#&]p=([\w-]+)/)||location.search.match(/[?&]p=([\w-]+)/);
  if(m){
   try{startPlayer(await decodePlan(m[1]),false)}
-  catch(err){$('#app').innerHTML=`<div class="wrap err"><h1>Plan konnte nicht geöffnet werden</h1><p>Der Link ist unvollständig oder beschädigt. Bitte frag deine Therapeutin bzw. deinen Therapeuten nach einem neuen Link.</p></div>`}
+  catch(err){$('#app').innerHTML=`<div class="wrap err"><h1>Plan konnte nicht geöffnet werden</h1><p>Der Link ist unvollständig oder beschädigt. Bitte fragen Sie Ihre Therapeutin oder Ihren Therapeuten nach einem neuen Link.</p></div>`}
   return;
  }
- if(document.documentElement.dataset.mode==='player'){$('#app').innerHTML=`<div class="wrap err"><h1>Dein Übungsplan</h1><p>Bitte öffne den persönlichen Link, den du von deiner Therapeutin bzw. deinem Therapeuten bekommen hast.</p></div>`;return}
+ if(document.documentElement.dataset.mode==='player'){$('#app').innerHTML=`<div class="wrap err"><h1>Übungsplan</h1><p>Bitte öffnen Sie den persönlichen Link, den Sie von Ihrer Therapeutin oder Ihrem Therapeuten erhalten haben.</p></div>`;return}
  plan=d?.plan||LS.get('physio.draft',null)||{n:'',m:'',ph:'',items:[]};
  renderBuilder();
 }
