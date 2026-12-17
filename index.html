@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="de" data-mode="player">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Physio-Übungsplan</title>
+<meta name="claude:search" content="Ein Werkzeug für Physiotherapeuten: Übungen aus einer Bibliothek mit animierten anatomischen Figuren auswählen, Sätze, Wiederholungen, Haltezeit und Pausen festlegen und daraus einen Link für den Patienten erzeugen. Der Patient öffnet den Link und wird mit Timer, Wiederholungszähler, Sprachansage und Animation durch seinen Heimübungsplan geführt. Schlichtes, klinisches Design in Weiß mit Helvetica. Ähnlich wie ein Trainingsplan-Generator oder eine Home-Exercise-Program-App.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1113);--ink:light-dark(#111,#f1f2f3);--mute:light-dark(#5f666d,#9ca3aa);--acc:light-dark(#0050b4,#5c9dff);--line:light-dark(#d5d9dd,#2b3035);--soft:light-dark(#f4f5f7,#181b1f);--stage:#eef1f4}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{line-height:1.05;margin:0;font-weight:700;letter-spacing:-.02em}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;border-radius:0;min-height:44px;padding:0 16px}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input,textarea,select{font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:0;padding:10px 12px;width:100%}
+input:focus,textarea:focus,select:focus{border-color:var(--ink)}
+textarea{resize:vertical;min-height:64px}
+label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+a{color:var(--acc)}
+.scroll{overflow-x:auto}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.pri{background:var(--acc);color:#fff;font-weight:700}
+.pri:hover:not(:disabled){background:light-dark(#003f8f,#7cb0ff)}
+.sec{background:var(--bg);border:1px solid var(--ink);font-weight:700}
+.sec:hover:not(:disabled){background:var(--ink);color:var(--bg)}
+.blk{background:var(--ink);color:var(--bg);font-weight:700}
+.btn{display:inline-grid;place-items:center;min-height:44px;padding:0 16px;text-decoration:none;font-weight:700}
+.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:square;vertical-align:middle}
+.fig{display:block;width:100%;height:auto;background:var(--stage)}
+.fig .o{fill:none;stroke:var(--stage);stroke-width:2.6;stroke-linejoin:round}
+.fig .b{fill:#3b4754}.fig .bf{fill:#a9b3bd}.fig .hr{fill:#1c232a}
+.fig .fl{stroke:#c3cad1;stroke-width:1.5}.fig .mat{fill:#c7d6e8}.fig .pr{stroke:#8d97a1;stroke-width:3.5;fill:none}
+.fig .wall{fill:#d7dce1}.fig .band{stroke:#d0343a;stroke-width:2.5}.fig .step{fill:#b5bec7}
+/* Editor */
+.bar{border-bottom:2px solid var(--ink)}
+.bar .wrap{display:flex;align-items:center;gap:4px;min-height:60px;flex-wrap:wrap}
+.logo{font-size:20px;font-weight:700;letter-spacing:-.01em;margin-inline-end:auto;display:flex;align-items:center;gap:10px}
+.logo::before{content:"";width:14px;height:14px;background:var(--acc)}
+.bar button{font-weight:700;font-size:15px}.bar button:hover{background:var(--soft)}
+.hero{padding:44px 0 34px;border-bottom:1px solid var(--line)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:end}
+.hero h1{font-size:clamp(38px,6vw,68px);letter-spacing:-.035em}
+.hero p{margin:0;font-size:17px;color:var(--mute);max-width:46ch}
+.build{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:32px;align-items:start;padding-top:0;padding-bottom:90px}
+.filt{position:sticky;top:0;z-index:3;background:var(--bg);padding:16px 0 0;display:grid;gap:8px}
+.chips{display:flex;border-bottom:1px solid var(--line)}
+.chips button{flex:none;padding:0 12px;font-size:15px;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px}
+.chips button:hover{color:var(--ink)}
+.chips button[aria-pressed=true]{color:var(--ink);font-weight:700;border-bottom-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));border-left:1px solid var(--line);margin-top:16px}
+.card{border-right:1px solid var(--line);border-bottom:1px solid var(--line);border-top:1px solid var(--line);margin-top:-1px;display:flex;flex-direction:column;background:var(--bg)}
+.card .cv{padding:0;display:block;width:100%}
+.card .cv:hover .fig{background:#e4e9ee}
+.card .cb{padding:12px 14px 8px;flex:1}
+.card b{display:block;font-size:15px;line-height:1.25}
+.card small{color:var(--mute);font-size:13px;display:block;margin-top:4px}
+.card .add{border-top:1px solid var(--line);text-align:start;font-weight:700;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.card .add::after{content:"+";font-size:22px;font-weight:400}
+.card .add:hover{background:var(--ink);color:var(--bg)}
+.card .add.in{color:var(--acc)}.card .add.in::after{content:"✓";font-size:16px}
+.card .add.in:hover{background:var(--acc);color:#fff}
+.card .tag{display:inline-block;border:1px solid var(--acc);color:var(--acc);padding:0 5px;font-size:11px;font-weight:700;margin-inline-start:6px;vertical-align:2px}
+.plan{position:sticky;top:0;border-left:1px solid var(--line);padding:20px 0 20px 28px;display:grid;gap:14px;max-height:100vh;overflow:auto}
+.ph{display:flex;align-items:baseline;justify-content:space-between;border-bottom:2px solid var(--ink);padding-bottom:10px}
+.ph h2{font-size:28px}
+.ph button{color:var(--mute);font-size:14px;min-height:32px;padding:0}
+.ph button:hover{color:var(--ink);text-decoration:underline}
+.items{list-style:none;margin:0;padding:0;display:grid;border-top:1px solid var(--line)}
+.it{border-bottom:1px solid var(--line);padding:12px 0;display:grid;gap:8px}
+.ih{display:flex;gap:12px;align-items:center}
+.ih .th{width:60px;flex:none}
+.ih .nm{flex:1}.ih b{display:block;line-height:1.2;font-size:15px}.ih small{color:var(--mute);font-size:13px}
+.mv{display:flex}.mv button{padding:0 7px;min-height:40px;color:var(--mute)}.mv button:hover{color:var(--ink);background:var(--soft)}
+.fs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.fs label{font-size:12px}.fs input{padding:8px 4px;text-align:center;font-variant-numeric:tabular-nums}
+.ck{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);min-height:36px}
+.ck input{width:18px;height:18px;accent-color:var(--acc)}
+.more{font-size:14px;color:var(--mute)}.more summary{cursor:pointer;padding:4px 0}.more[open]{display:grid;gap:6px}
+.sum{display:flex;justify-content:space-between;font-weight:700;padding-top:4px}
+.act{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}
+.empty{border:1px dashed var(--line);padding:24px;text-align:center;color:var(--mute);margin:0}
+.tabs{display:none}
+.foot{color:var(--mute);font-size:13px;margin-top:18px}
+@media(max-width:900px){
+ .hero .wrap{grid-template-columns:minmax(0,1fr)}
+ .hero{padding:28px 0 22px}
+ .build{grid-template-columns:minmax(0,1fr)}
+ .plan{position:static;max-height:none;border-left:0;padding:20px 0}
+ body.v-lib .plan,body.v-plan .lib{display:none}
+ .tabs{display:grid;grid-template-columns:1fr 1fr;position:fixed;bottom:0;left:0;right:0;z-index:20;background:var(--bg);border-top:2px solid var(--ink);padding-bottom:env(safe-area-inset-bottom)}
+ .tabs button{font-weight:700;min-height:52px}.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+ .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+}
+/* Dialoge */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(10,14,18,.5);display:grid;place-items:center;padding:14px}
+.modal[hidden]{display:none}
+.dlg{background:var(--bg);border-top:4px solid var(--acc);width:min(640px,100%);max-height:calc(100vh - 28px);overflow:auto;padding:24px;display:grid;gap:16px;position:relative}
+.dlg h2{font-size:30px;padding-inline-end:44px}
+.dlg .x{position:absolute;top:12px;right:8px;padding:0 10px}
+.dlg ol{margin:0;padding-inline-start:20px;display:grid;gap:4px}
+.tip,.note{border-inline-start:3px solid var(--acc);background:var(--soft);padding:10px 14px;font-size:15px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 auto}
+.linkbox{font-size:13px;word-break:break-all;background:var(--soft);border:1px solid var(--line);padding:10px;max-height:110px;overflow:auto;font-family:Menlo,Consolas,monospace}
+.qr{display:grid;place-items:center;background:#fff;padding:14px;width:max-content;margin:0 auto;border:1px solid var(--line)}
+.tl{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}.tl li{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}.tl li span{flex:1}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:60;background:var(--ink);color:var(--bg);padding:4px 4px 4px 16px;display:flex;gap:8px;align-items:center;font-weight:700;font-size:15px;max-width:92vw}
+#toast button{color:light-dark(#8fbaff,#0050b4);font-weight:700}
+/* Patientenansicht */
+.pl{min-height:100vh;display:flex;flex-direction:column}
+.pt{padding:36px 0 28px;border-bottom:2px solid var(--ink)}
+.pt h1{font-size:clamp(36px,8vw,60px);letter-spacing:-.035em}
+.pt p{margin:10px 0 0;font-size:17px;color:var(--mute)}
+.msg{border-inline-start:3px solid var(--acc);background:var(--soft);padding:12px 16px;margin-top:20px;white-space:pre-wrap;max-width:640px;font-size:16px}
+.ov{list-style:none;padding:0;margin:0 0 24px;max-width:760px}
+.ov li{display:flex;gap:14px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}
+.ov .th{width:76px;flex:none}
+.ov b{display:block;line-height:1.25}.ov small{color:var(--mute)}
+.ov .n{font-weight:700;font-size:22px;width:28px;flex:none;font-variant-numeric:tabular-nums}
+.big{min-height:56px;font-size:18px;padding:0 28px;display:inline-flex;align-items:center;gap:10px}
+.stats{display:flex;gap:5px;align-items:center;color:var(--mute);font-size:14px;flex-wrap:wrap}
+.dot{width:12px;height:12px;background:var(--line)}.dot.on{background:var(--acc)}
+.warn{font-size:14px;color:var(--mute);max-width:640px;border-top:1px solid var(--line);padding-top:14px;margin-top:24px}
+.run{position:fixed;inset:0;z-index:40;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--bg)}
+.rtop{display:flex;align-items:center;gap:12px;padding:6px 12px;padding-top:max(6px,env(safe-area-inset-top));border-bottom:1px solid var(--line)}
+.rtop .pg{flex:1;height:4px;background:var(--line)}.rtop .pg i{display:block;height:100%;background:var(--acc);width:0}
+.rtop small{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rmain{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);overflow:auto}
+.rstage{background:var(--stage);display:grid;place-items:center;padding:12px;position:relative}
+.rstage svg{max-height:min(62vh,560px);width:auto;max-width:100%}
+.rstage .side{position:absolute;top:0;left:0;background:#111;color:#fff;font-weight:700;padding:6px 12px;font-size:14px}
+.rstage.rest{--stage:#e3ecf8}
+.rstage .nofig{font-size:clamp(28px,6vw,44px);font-weight:700;color:#111;text-align:center;padding:20px;max-width:14ch;line-height:1.1}
+.rinfo{padding:22px 24px;display:flex;flex-direction:column;gap:14px}
+.rinfo h2{font-size:clamp(26px,4vw,40px);letter-spacing:-.025em}
+.lbl{font-size:14px;font-weight:700;color:var(--acc)}
+.cnt{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;border-top:2px solid var(--ink);border-bottom:1px solid var(--line);padding:8px 0 12px}
+.cnt .num{font-size:clamp(72px,13vw,128px);font-weight:700;line-height:.95;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+.cnt .of{font-size:24px;font-weight:700;color:var(--mute)}
+.cnt .what{font-size:18px;font-weight:700;width:100%}
+.chipr{display:flex;gap:6px;flex-wrap:wrap}.chipr span{border:1px solid var(--line);padding:2px 8px;font-size:13px;font-weight:700}
+.rinfo ol{margin:0;padding-inline-start:20px;display:grid;gap:3px;font-size:16px}
+.pnote{border-inline-start:3px solid var(--acc);background:var(--soft);padding:8px 12px;font-weight:700}
+.rbot{display:flex;justify-content:center;align-items:stretch;border-top:2px solid var(--ink);padding-bottom:env(safe-area-inset-bottom)}
+.rbot button{flex:1;max-width:120px;min-height:64px;display:grid;place-items:center;padding:0;border-inline-end:1px solid var(--line)}
+.rbot button:last-child{border-inline-end:0}
+.rbot button:hover{background:var(--soft)}
+.rbot .play{background:var(--ink);color:var(--bg);max-width:140px}.rbot .play:hover{background:var(--acc);color:#fff}
+.rbot .play .ico{width:30px;height:30px}
+.rbot .tg{font-size:13px;font-weight:700}
+.rbot .tg[aria-pressed=false]{color:var(--mute);text-decoration:line-through}
+.paused .cnt .num{opacity:.35}
+.done{max-width:640px;display:grid;gap:16px;padding:28px 0 40px}
+.fb{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--ink)}.fb button{font-weight:700;border-inline-end:1px solid var(--ink)}.fb button:last-child{border:0}.fb button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+input[type=range]{padding:0;border:0;accent-color:var(--acc);height:36px}
+.err{padding:40px 20px}
+@media(max-width:760px){
+ .rmain{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto}
+ .rstage svg{max-height:40vh}
+ .rinfo{padding:16px}
+ .cnt .num{font-size:76px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{.bar,.tabs,.rbot,button{display:none!important}}
+</style>
+</head>
+<body class="v-lib">
+<div id="app"><p style="padding:20px">Wird geladen …</p></div>
+<div id="modal" class="modal" hidden></div>
+<script>
+{
+/* ---------- Helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const IC={
+ up:'<svg class="ico" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
+ dn:'<svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg>',
+ x:'<svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ play:'<svg class="ico" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>',
+ pause:'<svg class="ico" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3.5"/></svg>',
+ prev:'<svg class="ico" viewBox="0 0 24 24"><path d="M6 5v14M19 5l-9 7 9 7z"/></svg>',
+ next:'<svg class="ico" viewBox="0 0 24 24"><path d="M18 5v14M5 5l9 7-9 7z"/></svg>',
+ back:'<svg class="ico" viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg>'
+};
+
+/* ---------- Figur: Kinematik und anatomische Darstellung ---------- */
+const R=Math.PI/180,FLOOR=178;
+const dir=(a,L)=>[Math.sin(a*R)*L,-Math.cos(a*R)*L];
+const add=(p,q)=>[p[0]+q[0],p[1]+q[1]];
+const LEN={T:44,N:7,HR:9,UA:25,FA:21,HA:7,TH:35,SH:33,FT:11};
+const KEYS=['t','h','hs','r','cv','a1','a2','e1','e2','l1','l2','k1','k2','p1','p2','x'];
+function norm(p){
+ const o={v:p.v||'s'};
+ for(const k of KEYS)o[k]=p[k]??0;
+ for(const s of['a','e','l','k','p'])if(p[s]!=null){if(p[s+'1']==null)o[s+'1']=p[s];if(p[s+'2']==null)o[s+'2']=p[s]}
+ o.x=p.x??100;return o;
+}
+function lerp(A,B,u){const o={v:A.v};for(const k of KEYS)o[k]=A[k]+(B[k]-A[k])*u;return o}
+function fk(o){
+ const P={},t=o.t;
+ P.hip=[0,0];P.neck=dir(t,LEN.T);
+ const bk=dir(t-90,o.cv*2);P.ctl=[P.neck[0]/2+bk[0],P.neck[1]/2+bk[1]];
+ P.mid=[(P.ctl[0]*2+P.neck[0])/4,(P.ctl[1]*2+P.neck[1])/4];
+ const hd=t+o.h;P.hd=hd;P.hb=add(P.neck,dir(hd,LEN.N*.5));
+ P.head=add(add(P.neck,dir(hd,LEN.N+LEN.HR)),dir(hd+90,o.hs));
+ if(o.v==='f'){
+  const pp=dir(t+90,1),sc=add(P.neck,dir(t+180,6));
+  P.S1=add(sc,[pp[0]*12.5,pp[1]*12.5]);P.S2=add(sc,[-pp[0]*12.5,-pp[1]*12.5]);
+  P.H1=[pp[0]*7.5,pp[1]*7.5];P.H2=[-pp[0]*7.5,-pp[1]*7.5];
+  const u1=t+180-o.a1,u2=t+180+o.a2,f1=u1-o.e1,f2=u2+o.e2;
+  P.e1=add(P.S1,dir(u1,LEN.UA));P.w1=add(P.e1,dir(f1,LEN.FA));P.q1=add(P.w1,dir(f1,LEN.HA));
+  P.e2=add(P.S2,dir(u2,LEN.UA));P.w2=add(P.e2,dir(f2,LEN.FA));P.q2=add(P.w2,dir(f2,LEN.HA));
+  const g1=t+180-o.l1,g2=t+180+o.l2,s1=g1+o.k1,s2=g2-o.k2;
+  P.k1=add(P.H1,dir(g1,LEN.TH));P.n1=add(P.k1,dir(s1,LEN.SH));P.o1=add(P.n1,dir(s1-90,6));P.c1=add(P.n1,dir(s1+90,1.5));
+  P.k2=add(P.H2,dir(g2,LEN.TH));P.n2=add(P.k2,dir(s2,LEN.SH));P.o2=add(P.n2,dir(s2+90,6));P.c2=add(P.n2,dir(s2-90,1.5));
+ }else{
+  P.sh=add(P.neck,dir(t+180,4));
+  for(const i of[1,2]){
+   const u=t+180-o['a'+i],fa=u-o['e'+i];P['e'+i]=add(P.sh,dir(u,LEN.UA));P['w'+i]=add(P['e'+i],dir(fa,LEN.FA));P['q'+i]=add(P['w'+i],dir(fa,LEN.HA));
+   const g=t+180-o['l'+i],s=g+o['k'+i],f=s-90+o['p'+i];
+   P['k'+i]=dir(g,LEN.TH);P['n'+i]=add(P['k'+i],dir(s,LEN.SH));P['o'+i]=add(P['n'+i],dir(f,LEN.FT));P['c'+i]=add(P['n'+i],dir(f+180,3.5));
+  }
+ }
+ return{P,v:o.v,t,r:o.r};
+}
+const RAD={hip:10.5,neck:6,mid:9.5,head:10,hb:4,ctl:-1e9,k1:6,k2:6,c1:3.8,c2:3.8,o1:2.4,o2:2.4,n1:3.6,n2:3.6,hd:-1e9};
+function place(o,an,g){
+ const f=fk(o),P=f.P;
+ const ax=an==='f'?(f.v==='f'?(P.n1[0]+P.n2[0])/2:P.n1[0]):an==='f2'?P.n2[0]:an==='hd'?P.head[0]:0;
+ let my=-1e9;for(const k in P){if(k==='hd')continue;const r=RAD[k]??3.5;if(r>-1)my=Math.max(my,P[k][1]+r)}
+ const dx=o.x-ax,dy=g-my;
+ for(const k in P)if(k!=='hd')P[k]=[P[k][0]+dx,P[k][1]+dy];
+ return f;
+}
+const f1=v=>v.toFixed(1);
+// Kapsel (verjüngtes Segment) von p nach q mit Radien r1, r2
+function cap(p,q,r1,r2){
+ const dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy)||1e-3,nx=-dy/L,ny=dx/L;
+ return`M${f1(p[0]+nx*r1)} ${f1(p[1]+ny*r1)}L${f1(q[0]+nx*r2)} ${f1(q[1]+ny*r2)}A${r2} ${r2} 0 0 0 ${f1(q[0]-nx*r2)} ${f1(q[1]-ny*r2)}L${f1(p[0]-nx*r1)} ${f1(p[1]-ny*r1)}A${r1} ${r1} 0 0 0 ${f1(p[0]+nx*r1)} ${f1(p[1]+ny*r1)}Z`;
+}
+// Rumpf als Kontur entlang der (gebogenen) Wirbelsäule
+const TS=[0,.22,.45,.7,.88,1];
+function prof(a,s){for(let i=1;i<TS.length;i++)if(s<=TS[i]){const u=(s-TS[i-1])/(TS[i]-TS[i-1]);return a[i-1]+(a[i]-a[i-1])*u}return a[a.length-1]}
+function torso(P,front,back){
+ const A=P.hip,C=P.ctl,B=P.neck,L=[],Rr=[],N=16;
+ for(let i=0;i<=N;i++){
+  const s=i/N,m=1-s;
+  const p=[m*m*A[0]+2*m*s*C[0]+s*s*B[0],m*m*A[1]+2*m*s*C[1]+s*s*B[1]];
+  const tx=2*m*(C[0]-A[0])+2*s*(B[0]-C[0]),ty=2*m*(C[1]-A[1])+2*s*(B[1]-C[1]),tl=Math.hypot(tx,ty)||1;
+  const nx=-ty/tl,ny=tx/tl; // zeigt zur Körpervorderseite
+  const rf=prof(front,s),rb=prof(back,s);
+  L.push([p[0]+nx*rf,p[1]+ny*rf]);Rr.push([p[0]-nx*rb,p[1]-ny*rb]);
+ }
+ const pts=[...L,...Rr.reverse()];
+ return'M'+pts.map(q=>f1(q[0])+' '+f1(q[1])).join('L')+'Z';
+}
+function headSVG(P,side,r){
+ const hd=P.hd,c=P.head;
+ let hc;if(side)hc=add(add(c,dir(hd-90,1.9)),dir(hd,1.3));else hc=add(add(c,dir(hd,1.7)),dir(hd+90,r*2.4));
+ const e=(q,rx,ry,cl)=>`<ellipse class="${cl}" cx="${f1(q[0])}" cy="${f1(q[1])}" rx="${rx}" ry="${ry}" transform="rotate(${f1(hd)} ${f1(q[0])} ${f1(q[1])})"/>`;
+ const hx=side?8:8.6,hy=10;
+ return e(c,hx,hy,'o')+e(hc,hx,hy,'hr')+e(c,hx-.4,hy-.4,'b');
+}
+function part(d,far){return`<path class="o" d="${d}"/><path class="${far?'bf':'b'}" d="${d}"/>`}
+function figSVG(f){
+ const P=f.P,s=f.v!=='f';
+ const arm=i=>cap(s?P.sh:P['S'+i],P['e'+i],5.4,3.9)+cap(P['e'+i],P['w'+i],3.9,2.7)+cap(P['w'+i],P['q'+i],2.9,2.4);
+ const leg=i=>cap(s?P.hip:P['H'+i],P['k'+i],9,5.8)+cap(P['k'+i],P['n'+i],5.6,3.3)+cap(P['c'+i],P['o'+i],3.8,2.3);
+ let o='';
+ if(s){
+  o+=part(arm(2),1)+part(leg(2),1);
+  o+=part(cap(P.neck,P.hb,4.6,4.4),0)+part(torso(P,[8,8.5,8,10.5,9,5],[10.5,9.5,7.5,9,8.5,5]),0);
+  o+=headSVG(P,1,0);
+  o+=part(leg(1),0)+part(arm(1),0);
+ }else{
+  const lying=Math.abs(((f.t%360)+540)%360-180)<135&&Math.abs(f.t)>45;
+  o+=part(leg(2),lying)+part(leg(1),0);
+  o+=part(cap(P.neck,P.hb,4.8,4.6),0)+part(torso(P,[12,11.5,10,12.5,14.5,6],[12,11.5,10,12.5,14.5,6]),0);
+  o+=headSVG(P,0,f.r);
+  o+=part(arm(2),lying)+part(arm(1),0);
+ }
+ return o;
+}
+function propSVG(list,A,C,after,Bp){
+ let s='';
+ const hx=F=>Math.max(F.P.q1[0],F.P.q2[0]);
+ for(const p of list){
+  if(after){if(p==='band')s+=`<line class="band" x1="${f1(C.P.q1[0])}" y1="${f1(C.P.q1[1])}" x2="${f1(C.P.q2[0])}" y2="${f1(C.P.q2[1])}"/>`;continue}
+  if(p==='mat')s+=`<rect class="mat" x="6" y="${FLOOR-5}" width="188" height="5"/>`;
+  else if(p==='chair'){const[x,y]=A.P.hip;s+=`<path class="pr" d="M${f1(x-18)} ${f1(y+11)}H${f1(x+20)}M${f1(x-15)} ${f1(y+11)}V${FLOOR}M${f1(x+17)} ${f1(y+11)}V${FLOOR}M${f1(x-16)} ${f1(y+11)}L${f1(x-20)} ${f1(y-32)}"/>`}
+  else if(p==='wallF'){const x=Math.min(hx(A),Bp?hx(Bp):1e9)+2;s+=`<rect class="wall" x="${f1(x)}" y="8" width="14" height="${FLOOR-8}"/>`}
+  else if(p==='wallB'){const x=Math.min(A.P.hip[0]-10,A.P.neck[0]-9);s+=`<rect class="wall" x="${f1(x-14)}" y="8" width="14" height="${FLOOR-8}"/>`}
+  else if(p==='step'){const x=A.P.n1[0];s+=`<rect class="step" x="${f1(x-16)}" y="${FLOOR-16}" width="30" height="16"/>`}
+ }
+ return s;
+}
+
+/* ---------- Übungsdatenbank ---------- */
+const BASES={st:{},sf:{v:'f'},su:{t:-90,x:106,props:['mat']},hk:{t:-90,x:106,l:45,k:95,props:['mat']},pr:{t:90,x:95,p:60,props:['mat']},qd:{t:90,l:90,k:90,a:90,x:80,p:60,props:['mat']},si:{l:90,k:90,x:92,props:['chair']},ls:{l:90,x:70,props:['mat']},sl:{v:'f',t:-90,x:104,props:['mat']}};
+const EX=[
+ {id:'n1',n:'Nackendehnung nach vorne',c:'Nacken',b:'si',A:{},B:{h:42},s:1,r:3,h:20,tp:4,rs:10,st:['Aufrecht auf einen Stuhl setzen, Schultern locker.','Kinn langsam Richtung Brust sinken lassen.','Dehnung im Nacken halten und ruhig weiteratmen.','Langsam wieder aufrichten.'],tip:'Nicht mit den Händen ziehen – das Gewicht des Kopfes reicht.'},
+ {id:'n2',n:'Kinn-Retraktion („Doppelkinn“)',c:'Nacken',b:'si',A:{},B:{hs:-6,h:-6},s:2,r:10,h:3,tp:2,rs:30,st:['Aufrecht sitzen, Blick geradeaus.','Kinn waagerecht nach hinten schieben, als würdest du ein Doppelkinn machen.','Kurz halten, dann lösen.'],tip:'Der Kopf bleibt gerade – nicht nach unten nicken.'},
+ {id:'n3',n:'Seitliche Nackendehnung',c:'Nacken',b:'sf',A:{},B:{h:36,a2:12},sd:1,s:1,r:3,h:20,tp:4,rs:10,st:['Aufrecht stehen oder sitzen.','Ohr langsam Richtung Schulter neigen.','Die gegenüberliegende Schulter aktiv nach unten ziehen.','Halten, dann langsam zur Mitte zurück.'],tip:'Die Schulter nicht zum Ohr hochziehen.'},
+ {id:'n4',n:'Nackenrotation',c:'Nacken',b:'sf',A:{r:-1},B:{r:1},s:2,r:8,h:1,tp:4,rs:30,st:['Aufrecht stehen, Schultern locker.','Kopf langsam zur einen Seite drehen, Blick über die Schulter.','Über die Mitte zur anderen Seite drehen.'],tip:'Nur so weit drehen, wie es schmerzfrei möglich ist.'},
+ {id:'n5',n:'Schulterblätter zusammenziehen',c:'Nacken',b:'st',A:{a:0,e:90},B:{a:-30,e:90,cv:-2},s:2,r:12,h:3,tp:2,rs:30,st:['Aufrecht stehen, Ellenbogen 90° gebeugt.','Schulterblätter nach hinten-unten zusammenziehen.','Kurz halten, dann lösen.'],tip:'Schultern nicht hochziehen, Brustbein leicht anheben.'},
+ {id:'s1',n:'Pendelübung',c:'Schulter',b:'st',an:'f',A:{t:70,l:70,l2:62,a1:52,a2:70},B:{t:70,l:70,l2:62,a1:90,a2:70},sd:1,s:2,r:15,h:0,tp:2,rs:30,st:['Mit einer Hand auf einem Tisch abstützen, Oberkörper nach vorne neigen.','Den anderen Arm locker hängen lassen.','Arm durch leichtes Bewegen des Körpers sanft vor und zurück pendeln lassen.'],tip:'Der Arm bleibt passiv – die Bewegung kommt aus dem Körper.'},
+ {id:'s2',n:'Seitheben',c:'Schulter',b:'sf',A:{a:8},B:{a:90},s:3,r:10,h:1,tp:3,rs:45,st:['Aufrecht stehen, Arme seitlich am Körper.','Arme seitlich bis auf Schulterhöhe heben.','Langsam und kontrolliert absenken.'],tip:'Daumen zeigen leicht nach oben. Optional mit leichten Gewichten.'},
+ {id:'s3',n:'Arme nach vorne heben',c:'Schulter',b:'st',A:{a:4},B:{a:165},s:3,r:10,h:1,tp:3,rs:45,st:['Aufrecht stehen.','Gestreckte Arme vorne langsam bis über den Kopf heben.','Kontrolliert absenken.'],tip:'Kein Hohlkreuz – Bauch leicht anspannen.'},
+ {id:'s4',n:'Wandrutschen (W zu Y)',c:'Schulter',b:'sf',A:{a:85,e:95},B:{a:155,e:15},s:3,r:10,h:2,tp:4,rs:45,st:['Rücken und Unterarme an eine Wand lehnen, Arme bilden ein „W“.','Arme an der Wand nach oben schieben, bis ein „Y“ entsteht.','Langsam zurück in die W-Position.'],tip:'Der untere Rücken bleibt an der Wand.'},
+ {id:'s5',n:'Außenrotation mit Theraband',c:'Schulter',b:'sf',A:{a:6,e:-60},B:{a:6,e:75},props:['band'],s:3,r:12,h:1,tp:3,rs:45,st:['Theraband mit beiden Händen greifen, Ellenbogen 90° gebeugt am Körper.','Unterarme gegen den Widerstand nach außen drehen.','Langsam zurückführen.'],tip:'Die Ellenbogen bleiben am Körper.'},
+ {id:'s6',n:'Liegestütz an der Wand',c:'Schulter',b:'st',an:'f',A:{x:62,t:24,a:114,p:-24},B:{x:62,t:34,a:66,e:80,p:-34},props:['wallF'],s:3,r:10,h:1,tp:3,rs:60,st:['Mit etwas Abstand vor eine Wand stellen, Hände schulterbreit auf Brusthöhe an die Wand.','Ellenbogen beugen und den Körper gerade zur Wand senken.','Wieder wegdrücken.'],tip:'Körper bleibt wie ein Brett – nicht in der Hüfte abknicken.'},
+ {id:'s7',n:'Brustmuskeldehnung',c:'Schulter',b:'st',A:{a:-5},B:{a:-48,h:-5,cv:-2},s:1,r:3,h:20,tp:4,rs:15,st:['Aufrecht stehen, Hände hinter dem Rücken verschränken.','Gestreckte Arme leicht nach hinten-oben anheben.','Brust öffnen und halten.'],tip:'Nicht ins Hohlkreuz fallen.'},
+ {id:'s8',n:'Schulter-Querdehnung',c:'Schulter',b:'sf',A:{a1:15,a2:15},B:{a1:-72,a2:35,e2:-125},sd:1,s:1,r:3,h:20,tp:4,rs:10,st:['Einen Arm gestreckt vor dem Körper zur Gegenseite führen.','Mit der anderen Hand den Oberarm sanft heranziehen.','Dehnung an der Schulterrückseite halten.'],tip:'Die Schulter bleibt unten.'},
+ {id:'s9',n:'Trizeps-Dehnung über Kopf',c:'Schulter',b:'st',A:{a1:150,e1:20},B:{a1:172,e1:150,a2:150,e2:110},sd:1,s:1,r:3,h:20,tp:4,rs:10,st:['Einen Arm nach oben strecken.','Ellenbogen beugen, die Hand Richtung Schulterblatt sinken lassen.','Mit der anderen Hand sanft am Ellenbogen nachdrücken.'],tip:'Der Kopf bleibt aufrecht.'},
+ {id:'r1',n:'Katze-Kuh',c:'Rücken',b:'qd',A:{cv:-9,h:-28},B:{cv:13,h:38},s:2,r:10,h:2,tp:5,rs:30,st:['Vierfüßlerstand: Hände unter den Schultern, Knie unter der Hüfte.','Rücken rund machen, Kinn zur Brust (Katze).','Dann den Rücken sanft durchhängen lassen, Blick leicht nach vorne (Kuh).','Im Atemrhythmus wechseln.'],tip:'Langsam, Wirbel für Wirbel bewegen.'},
+ {id:'r2',n:'Kindhaltung',c:'Rücken',b:'qd',A:{},B:{t:100,l:160,k:150,a:180,h:5,p:80},s:1,r:3,h:30,tp:5,rs:10,st:['Aus dem Vierfüßlerstand das Gesäß Richtung Fersen schieben.','Arme lang nach vorne strecken, Stirn Richtung Boden.','Ruhig in den Rücken atmen und halten.'],tip:'Bei Knieproblemen ein Kissen zwischen Gesäß und Fersen legen.'},
+ {id:'r3',n:'Brustkorb öffnen (Vierfüßler)',c:'Rücken',b:'qd',A:{},B:{a1:255,h:-30},sd:1,s:2,r:8,h:2,tp:4,rs:30,st:['Vierfüßlerstand einnehmen.','Einen Arm seitlich zur Decke öffnen, Blick folgt der Hand.','Langsam zurück und wiederholen.'],tip:'Die Bewegung kommt aus der Brustwirbelsäule, das Becken bleibt ruhig.'},
+ {id:'r4',n:'Bird-Dog (Vierfüßler diagonal)',c:'Rücken',b:'qd',A:{},B:{a1:180,l2:0,k2:0,p2:30},sd:1,s:2,r:8,h:3,tp:3,rs:30,st:['Vierfüßlerstand einnehmen, Rücken gerade.','Einen Arm nach vorne und das gegenüberliegende Bein nach hinten strecken.','Kurz halten, dann zurück.'],tip:'Das Becken nicht verdrehen – stell dir ein Glas Wasser auf dem Rücken vor.'},
+ {id:'r5',n:'Superman (Bauchlage)',c:'Rücken',b:'pr',A:{a:180},B:{a:186,t:82,l:-12,h:-8},s:2,r:10,h:3,tp:3,rs:30,st:['Auf den Bauch legen, Arme lang nach vorne.','Arme, Brust und Beine leicht vom Boden abheben.','Kurz halten und wieder ablegen.'],tip:'Blick bleibt zum Boden, der Nacken lang.'},
+ {id:'r6',n:'BWS-Streckung im Sitzen',c:'Rücken',b:'si',A:{a:150,e:150},B:{t:-16,a:155,e:150,h:-12,cv:-4},s:2,r:10,h:3,tp:4,rs:30,st:['Auf einen Stuhl mit Lehne setzen, Hände hinter dem Kopf.','Oberkörper über die Stuhllehne nach hinten strecken.','Kurz halten, dann zurück.'],tip:'Die Bewegung kommt aus dem oberen Rücken, nicht aus dem Nacken.'},
+ {id:'r7',n:'Kobra (Rückenstreckung)',c:'Rücken',b:'pr',A:{a:40,e:130},B:{t:56,l:-34,a:56,e:0,h:-15},s:2,r:10,h:2,tp:3,rs:30,st:['Auf den Bauch legen, Hände neben den Schultern.','Oberkörper mit den Armen langsam hochdrücken, Becken bleibt am Boden.','Kurz halten, dann langsam ablegen.'],tip:'Gesäß und Beine bleiben locker.'},
+ {id:'r8',n:'Knie zur Brust',c:'Rücken',b:'hk',A:{},B:{l1:125,k1:120,a1:55,e1:30},sd:1,s:1,r:3,h:20,tp:4,rs:10,st:['Auf den Rücken legen, Beine angestellt.','Ein Knie mit beiden Händen zur Brust ziehen.','Dehnung im unteren Rücken halten.'],tip:'Kopf und Schultern bleiben entspannt am Boden.'},
+ {id:'r9',n:'Beckenkippen',c:'Rücken',b:'hk',A:{cv:-5},B:{cv:4},s:2,r:10,h:3,tp:3,rs:30,st:['Rückenlage, Beine angestellt.','Unteren Rücken sanft in die Unterlage drücken, Becken kippt nach hinten.','Kurz halten, dann lösen.'],tip:'Gesäß nicht anheben – die Bewegung ist klein.'},
+ {id:'h1',n:'Brücke',c:'Hüfte',b:'hk',an:'f',A:{a:-10,x:165},B:{x:165,t:-118,l:-8,k:88,a:-25},s:3,r:10,h:3,tp:3,rs:45,st:['Rückenlage, Beine hüftbreit angestellt, Arme neben dem Körper.','Gesäß anspannen und das Becken anheben, bis Knie, Hüfte und Schultern eine Linie bilden.','Kurz halten und langsam ablegen.'],tip:'Kein Hohlkreuz – die Kraft kommt aus dem Gesäß.'},
+ {id:'h2',n:'Kniebeuge',c:'Hüfte',b:'st',an:'f',A:{a:0},B:{t:35,l:105,k:105,a:125,p:-35},s:3,r:10,h:1,tp:4,rs:60,st:['Hüftbreit stehen, Füße leicht nach außen gedreht.','Gesäß nach hinten unten schieben, als würdest du dich hinsetzen.','Knie zeigen in Richtung Fußspitzen.','Über die Fersen wieder aufrichten.'],tip:'Rücken gerade halten. Nur so tief, wie es schmerzfrei geht.'},
+ {id:'h3',n:'Ausfallschritt',c:'Hüfte',b:'st',an:'f',A:{l1:30,k1:30,l2:-25,k2:0,p2:25},B:{l1:85,k1:90,p1:-5,l2:-12,k2:68,p2:40},sd:1,s:3,r:8,h:1,tp:4,rs:60,st:['Großen Schritt nach vorne machen.','Hinteres Knie Richtung Boden senken, Oberkörper aufrecht.','Über das vordere Bein wieder hochdrücken.'],tip:'Das vordere Knie bleibt über dem Fuß.'},
+ {id:'h4',n:'Seitliches Beinheben',c:'Hüfte',b:'sf',A:{a:35,e:-105},B:{a:35,e:-105,l1:35,t:-5},sd:1,s:3,r:10,h:1,tp:3,rs:45,st:['Aufrecht stehen, Hände an der Hüfte (bei Bedarf an einer Stuhllehne festhalten).','Ein gestrecktes Bein seitlich abspreizen.','Langsam zurückführen.'],tip:'Oberkörper bleibt aufrecht, die Fußspitze zeigt nach vorne.'},
+ {id:'h5',n:'Beinheben in Seitenlage',c:'Hüfte',b:'sl',A:{a2:170},B:{a2:170,l1:38},sd:1,s:3,r:10,h:2,tp:3,rs:45,st:['Auf die Seite legen, unteres Bein leicht gebeugt.','Oberes Bein gestreckt nach oben anheben.','Langsam absenken.'],tip:'Becken nicht nach hinten kippen, Fußspitze zeigt nach vorne.'},
+ {id:'h6',n:'Beinheben in Bauchlage',c:'Hüfte',b:'pr',A:{a:150,e:120},B:{a:150,e:120,l1:-22},sd:1,s:2,r:10,h:3,tp:3,rs:30,st:['Auf den Bauch legen, Stirn auf die Hände.','Ein gestrecktes Bein leicht vom Boden abheben.','Kurz halten, langsam ablegen.'],tip:'Das Becken bleibt am Boden.'},
+ {id:'h7',n:'Hüftbeuger-Dehnung im Kniestand',c:'Hüfte',b:'st',A:{l1:85,k1:85,l2:-10,k2:80,p2:60,a:35,e:40},B:{t:-3,l1:77,k1:62,p1:18,l2:-28,k2:65,p2:60,a:35,e:40},sd:1,s:1,r:3,h:30,tp:4,rs:10,st:['In den Halbkniestand gehen, vorderer Fuß aufgestellt.','Becken nach vorne schieben, Gesäß anspannen.','Dehnung vorne an der Hüfte halten.'],tip:'Kissen unter das hintere Knie legen.'},
+ {id:'h8',n:'Aufstehen vom Stuhl',c:'Hüfte',b:'si',an:'f',A:{a:90},M:{t:40,l:130,k:90,a:130},B:{l:0,k:0,a:90},s:3,r:8,h:1,tp:5,rs:60,st:['Vorne auf einen Stuhl setzen, Füße hüftbreit.','Oberkörper nach vorne neigen und ohne Hände aufstehen.','Langsam und kontrolliert wieder hinsetzen.'],tip:'Knie zeigen nach vorne, nicht nach innen.'},
+ {id:'h9',n:'Hüftstreckung im Stand',c:'Hüfte',b:'st',A:{},B:{l1:-30,t:6},sd:1,s:2,r:10,h:2,tp:3,rs:30,st:['Aufrecht stehen, an einer Stuhllehne festhalten.','Ein gestrecktes Bein nach hinten führen.','Kurz halten, dann zurück.'],tip:'Kein Hohlkreuz – nur so weit, wie das Becken ruhig bleibt.'},
+ {id:'k1',n:'Quadrizeps anspannen',c:'Knie',b:'ls',A:{a:-30,k1:10},B:{a:-30,k1:0,p1:-15},s:2,r:10,h:5,tp:2,rs:30,st:['Mit gestreckten Beinen auf den Boden setzen, Handtuchrolle unter das Knie.','Oberschenkel anspannen und das Knie in die Rolle drücken.','Zehen zu dir ziehen, halten, dann lösen.'],tip:'Die Ferse hebt sich dabei leicht vom Boden.'},
+ {id:'k2',n:'Gestrecktes Beinheben',c:'Knie',b:'hk',A:{l1:0,k1:0},B:{l1:45,k1:0},sd:1,s:3,r:10,h:2,tp:3,rs:45,st:['Rückenlage, ein Bein angestellt, das andere gestreckt.','Oberschenkel des gestreckten Beins anspannen.','Bein bis auf Höhe des anderen Knies anheben und langsam absenken.'],tip:'Das Knie bleibt die ganze Zeit gestreckt.'},
+ {id:'k3',n:'Kniestrecken im Sitzen',c:'Knie',b:'si',A:{},B:{k1:0,p1:-15},sd:1,s:3,r:10,h:3,tp:3,rs:45,st:['Aufrecht auf einen Stuhl setzen.','Ein Bein langsam ganz strecken, Zehen zu dir ziehen.','Kurz halten und langsam absenken.'],tip:'Mit Gewichtsmanschette steigerbar.'},
+ {id:'k4',n:'Fersenrutschen',c:'Knie',b:'su',A:{},B:{l1:62,k1:112},sd:1,s:2,r:12,h:1,tp:4,rs:30,st:['Rückenlage, Beine gestreckt.','Ferse auf der Unterlage Richtung Gesäß ziehen.','Langsam wieder ausstrecken.'],tip:'Socke auf glattem Boden erleichtert die Bewegung.'},
+ {id:'k5',n:'Wandsitz',c:'Knie',b:'st',an:'h',A:{l:25,k:25},B:{l:88,k:88},props:['wallB'],s:1,r:3,h:30,tp:4,rs:45,st:['Mit dem Rücken an eine Wand lehnen, Füße etwas vor der Wand.','An der Wand nach unten rutschen, bis die Knie gebeugt sind.','Position halten.'],tip:'Knie nicht über die Fußspitzen schieben. Tiefe nach Beschwerden anpassen.'},
+ {id:'k6',n:'Oberschenkel-Dehnung im Stand',c:'Knie',b:'st',A:{},B:{l1:-8,k1:150,a1:-34,a2:70,p1:40},sd:1,s:1,r:3,h:20,tp:4,rs:10,st:['Aufrecht stehen, bei Bedarf an der Wand festhalten.','Ein Knie beugen und den Fuß mit der Hand zum Gesäß ziehen.','Knie zeigen nach unten, Becken leicht nach vorne schieben.'],tip:'Kein Hohlkreuz machen.'},
+ {id:'k7',n:'Hamstring-Dehnung in Rückenlage',c:'Knie',b:'su',A:{l1:20},B:{l1:80,a1:80},sd:1,s:1,r:3,h:30,tp:4,rs:10,st:['Rückenlage, ein Bein gestreckt nach oben heben.','Mit den Händen (oder einem Handtuch) hinter dem Oberschenkel halten.','Dehnung an der Beinrückseite halten.'],tip:'Das Knie darf leicht gebeugt bleiben.'},
+ {id:'f1',n:'Fersenheben (Zehenstand)',c:'Fuß',b:'st',A:{},B:{p:48},s:3,r:15,h:1,tp:2,rs:45,st:['Hüftbreit stehen, an einer Wand oder Stuhllehne festhalten.','Langsam auf die Zehenspitzen hochdrücken.','Kontrolliert wieder absenken.'],tip:'Steigerung: auf einem Bein oder an einer Stufe.'},
+ {id:'f2',n:'Wadendehnung an der Wand',c:'Fuß',b:'st',A:{t:12,a:102,l1:35,k1:35,l2:-20,p1:-12,p2:-32},B:{t:18,a:108,l1:45,k1:45,l2:-28,p1:-18,p2:-46},props:['wallF'],sd:1,s:1,r:3,h:30,tp:4,rs:10,st:['Vor eine Wand stellen, Hände an der Wand.','Ein Bein nach hinten stellen, Ferse bleibt am Boden.','Vorderes Knie beugen, bis die Wade hinten zieht.'],tip:'Die hintere Fußspitze zeigt nach vorne.'},
+ {id:'f3',n:'Fersen-Zehen-Wippe',c:'Fuß',b:'st',A:{p:-22},B:{p:45},s:2,r:15,h:1,tp:2,rs:30,st:['Aufrecht stehen, bei Bedarf festhalten.','Abwechselnd auf die Fersen und auf die Zehenspitzen rollen.'],tip:'Gleichmäßiges Tempo, Oberkörper bleibt ruhig.'},
+ {id:'f4',n:'Sprunggelenk-Pumpe',c:'Fuß',b:'su',A:{p:-25},B:{p:35},s:2,r:20,h:0,tp:2,rs:30,st:['Rückenlage oder Sitz, Beine gestreckt.','Fußspitzen abwechselnd zu dir ziehen und von dir wegstrecken.'],tip:'Gut für den Kreislauf, z. B. nach Operationen.'},
+ {id:'b1',n:'Einbeinstand',c:'Balance',b:'st',an:'f2',A:{a:10},B:{l1:75,k1:85,a:25},sd:1,s:1,r:3,h:30,tp:3,rs:15,st:['Aufrecht stehen, sichere Möglichkeit zum Festhalten in der Nähe.','Ein Bein anheben und auf dem anderen Bein balancieren.','Blick auf einen festen Punkt richten.'],tip:'Steigerung: Augen schließen oder auf einem Kissen stehen.'},
+ {id:'b2',n:'Standwaage',c:'Balance',b:'st',an:'f2',A:{},B:{t:70,l2:70,l1:0,a:70,h:-10},sd:1,s:2,r:8,h:2,tp:4,rs:30,st:['Auf einem Bein stehen.','Oberkörper nach vorne neigen und das freie Bein gestreckt nach hinten heben.','Kurz halten und wieder aufrichten.'],tip:'Rücken gerade, Standbein leicht gebeugt.'},
+ {id:'c1',n:'Unterarmstütz (Plank)',c:'Rumpf',b:'pr',an:'f',A:{x:38,t:80,l:0,a:80,e:90,p:12},B:{x:38,t:80,l:0,a:80,e:90,p:12,cv:1.5},s:1,r:3,h:20,tp:2,rs:30,st:['Auf die Unterarme stützen, Ellenbogen unter den Schultern.','Körper anheben, bis er eine gerade Linie bildet.','Bauch und Gesäß anspannen und halten.'],tip:'Leichter: auf den Knien statt auf den Zehen.'},
+ {id:'c2',n:'Seitstütz',c:'Rumpf',b:'sl',A:{t:-86,a2:76,e2:90,a1:5},B:{t:-72,a2:72,e2:90,a1:5},sd:1,s:1,r:3,h:15,tp:3,rs:30,st:['Seitlich auf den Unterarm stützen, Ellenbogen unter der Schulter.','Becken anheben, bis der Körper eine Linie bildet.','Halten, dann langsam absenken.'],tip:'Leichter: Knie gebeugt am Boden lassen.'},
+ {id:'c3',n:'Toter Käfer (Dead Bug)',c:'Rumpf',b:'su',A:{a:90,l:90,k:90},B:{a1:175,a2:90,l1:90,k1:90,l2:18,k2:5},sd:1,s:2,r:8,h:2,tp:4,rs:30,st:['Rückenlage, Arme zur Decke, Hüfte und Knie 90° gebeugt.','Einen Arm nach hinten und das gegenüberliegende Bein nach vorne strecken.','Zurück in die Ausgangsposition.'],tip:'Der untere Rücken bleibt am Boden.'},
+ {id:'c4',n:'Crunch',c:'Rumpf',b:'hk',A:{a:15},B:{t:-62,a:40,h:12},s:2,r:12,h:1,tp:3,rs:30,st:['Rückenlage, Beine angestellt, Arme neben dem Körper.','Kopf und Schultern langsam anheben, Hände Richtung Knie schieben.','Kontrolliert ablegen.'],tip:'Nicht am Nacken ziehen, Blick schräg nach oben.'}
+];
+const CATS=['Alle','Nacken','Schulter','Rücken','Hüfte','Knie','Fuß','Rumpf','Balance'];
+function prepEx(ex){const b=BASES[ex.b]||{};ex._A=norm({...b,...ex.A});ex._B=norm({...b,...ex.B});if(ex.M)ex._M=norm({...b,...ex.M});ex._p=ex.props||b.props||[];ex.an=ex.an||'h';return ex}
+EX.forEach(prepEx);
+const EXM=Object.fromEntries(EX.map(e=>[e.id,e]));
+const ease=u=>u<=0?0:u>=1?1:u*u*(3-2*u);
+function poseAt(ex,u){if(ex._M)return u<.5?lerp(ex._A,ex._M,ease(u*2)):lerp(ex._M,ex._B,ease(u*2-1));return lerp(ex._A,ex._B,ease(u))}
+function scene(ex,u,mir){
+ if(!ex||!ex._A)return '';
+ const g=ex._p.includes('mat')?FLOOR-5:ex._p.includes('step')?FLOOR-16:FLOOR;
+ const A=ex._LA||(ex._LA=place(ex._A,ex.an,g));
+ const C=place(poseAt(ex,u),ex.an,g);
+ const inner=`<line class="fl" x1="0" y1="${FLOOR}" x2="200" y2="${FLOOR}"/>`+propSVG(ex._p,A,C,0,ex._LB||(ex._LB=place(ex._B,ex.an,g)))+figSVG(C)+propSVG(ex._p,A,C,1);
+ return mir?`<g transform="matrix(-1 0 0 1 200 0)">${inner}</g>`:inner;
+}
+const svgOf=(ex,u,mir)=>`<svg class="fig" viewBox="0 0 200 186" aria-hidden="true">${scene(ex,u,mir)}</svg>`;
+
+/* ---------- Eigene Übungen ---------- */
+let custom=LS.get('physio.custom',{});
+function figEx(it){ // gibt das Animations-Objekt einer Übung zurück
+ if(EXM[it.id])return EXM[it.id];
+ const c=it.cx||custom[it.id];return c&&c.f&&EXM[c.f]?EXM[c.f]:null;
+}
+function exInfo(id,cx){
+ if(EXM[id])return EXM[id];
+ const c=cx||custom[id];if(!c)return{n:'Unbekannte Übung',st:[],c:''};
+ return{id,n:c.n,c:c.c||'Eigene',st:c.st||[],tip:c.tip||'',custom:1,f:c.f};
+}
+
+/* ---------- Plan-Codierung im Link ---------- */
+const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const unb64=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+async function pipe(u8,Stream,mode){const r=new Blob([u8]).stream().pipeThrough(new Stream(mode));return new Uint8Array(await new Response(r).arrayBuffer())}
+async function encodePlan(plan){
+ const c={};
+ const x=plan.items.map(it=>{if(!EXM[it.id]){const cu=custom[it.id];if(cu)c[it.id]=[cu.n,cu.c||'',(cu.st||[]).join('\n'),cu.f||'',cu.tip||'']}return[it.id,it.s,it.r,it.h,it.rs,it.sd?1:0,it.tp,it.no||'',it.vd||'']});
+ const o={v:1,n:plan.n||'',m:plan.m||'',ph:plan.ph||'',d:new Date().toLocaleDateString('de-DE'),x};
+ if(Object.keys(c).length)o.c=c;
+ const raw=new TextEncoder().encode(JSON.stringify(o));
+ if(window.CompressionStream){try{return'z'+b64(await pipe(raw,CompressionStream,'deflate'))}catch(e){}}
+ return'j'+b64(raw);
+}
+async function decodePlan(s){
+ let u=unb64(s.slice(1));
+ if(s[0]==='z'){if(!window.DecompressionStream)throw new Error('Browser zu alt');u=await pipe(u,DecompressionStream,'deflate')}
+ const o=JSON.parse(new TextDecoder().decode(u));
+ const cx=o.c||{};
+ return{n:o.n,m:o.m,ph:o.ph,d:o.d,items:o.x.map(a=>{const it={id:a[0],s:+a[1]||1,r:+a[2]||1,h:+a[3]||0,rs:+a[4]||0,sd:!!a[5],tp:+a[6]||3,no:a[7]||'',vd:a[8]||''};if(cx[it.id]){const q=cx[it.id];it.cx={n:q[0],c:q[1],st:(q[2]||'').split('\n').filter(Boolean),f:q[3],tip:q[4]}}return it})};
+}
+
+/* ---------- Dosierung ---------- */
+function dose(it){
+ let s=it.r<=1&&it.h>0?`${it.s} × ${it.h} s halten`:`${it.s} × ${it.r} Wdh.`+(it.h>=2?` · ${it.h} s halten`:'');
+ if(it.sd)s+=' · pro Seite';return s;
+}
+const itemSecs=it=>(it.sd?2:1)*(it.s*it.r*(it.tp+it.h)+(it.s-1)*it.rs+8);
+const fmtMin=s=>{const m=Math.max(1,Math.round(s/60));return`ca. ${m} Min.`};
+const fmtT=s=>{s=Math.max(0,Math.ceil(s));return s>=60?`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:String(s)};
+
+/* ---------- Editor (Therapeut) ---------- */
+let plan=null,cat='Alle',query='';
+const inFrame=(()=>{try{return window.top!==window.self}catch(e){return true}})();
+function defBase(){if(inFrame||!/^https?:$/.test(location.protocol))return'';return location.origin+location.pathname.replace(/team-[a-z0-9]+\/(index\.html)?$/,'')}
+function saveDraft(){LS.set('physio.draft',plan)}
+function newItem(id){const e=EXM[id]||{s:2,r:10,h:0,tp:3,rs:30};const c=custom[id];return{id,s:c?.s??e.s,r:c?.r??e.r,h:c?.h??e.h,rs:c?.rs??e.rs,tp:c?.tp??e.tp,sd:!!(c?c.sd:e.sd),no:'',vd:''}}
+function allLib(){return[...EX,...Object.entries(custom).map(([id,c])=>({id,n:c.n,c:c.c||'Eigene',custom:1,s:c.s,r:c.r,h:c.h,sd:c.sd,f:c.f}))]}
+
+function renderBuilder(){
+ document.body.className='v-lib';
+ $('#app').innerHTML=`
+<header class="bar"><div class="wrap"><span class="logo">Physioplan</span><button data-act="custom">+ Eigene Übung</button><button data-act="tpl">Vorlagen</button></div></header>
+<div class="hero"><div class="wrap"><h1>Heimübungsplan erstellen</h1><p>Übungen anklicken, Sätze, Wiederholungen und Haltezeit festlegen – dann einen Link erstellen, mit dem dein Patient Schritt für Schritt durch seinen Plan geführt wird.</p></div></div>
+<main class="wrap build">
+ <section class="lib">
+  <div class="filt"><input id="q" type="search" placeholder="Übung suchen, z. B. Knie, Dehnung, Brücke …" aria-label="Übung suchen"><div class="chips scroll" id="cats"></div></div>
+  <div class="grid" id="grid"></div>
+  <p class="foot">Die Übungen sind allgemeine Beispiele. Auswahl und Dosierung liegen in der Verantwortung der Therapeutin bzw. des Therapeuten.</p>
+ </section>
+ <aside class="plan" id="plan"></aside>
+</main>
+<nav class="tabs"><button data-act="tab" data-v="lib" aria-pressed="true">Übungen</button><button data-act="tab" data-v="plan" aria-pressed="false">Plan (<span id="cnt">0</span>)</button></nav>`;
+ $('#q').value=query;
+ renderCats();renderGrid();renderPlan();
+}
+function renderCats(){
+ const cs=[...CATS];if(Object.keys(custom).length)cs.push('Eigene');
+ $('#cats').innerHTML=cs.map(c=>`<button data-act="cat" data-v="${c}" aria-pressed="${c===cat}">${c}</button>`).join('');
+}
+function renderGrid(){
+ const q=query.trim().toLowerCase();
+ const inPlan=new Set(plan.items.map(i=>i.id));
+ const list=allLib().filter(e=>(cat==='Alle'||e.c===cat)&&(!q||(e.n+' '+e.c+' '+(e.st||[]).join(' ')).toLowerCase().includes(q)));
+ $('#grid').innerHTML=list.map(e=>{
+  const fe=e.custom?EXM[e.f]:e;
+  const d=e.custom?(e.r?dose({s:e.s||1,r:e.r||1,h:e.h||0,sd:e.sd}):'Eigene Übung'):dose(e);
+  return`<article class="card"><button class="cv" data-act="info" data-id="${esc(e.id)}" aria-label="${esc(e.n)} ansehen">${fe?svgOf(fe,1):`<svg class="fig" viewBox="0 0 200 186"><text x="100" y="100" text-anchor="middle" font-size="40" font-weight="800" fill="currentColor">${esc((e.n||'?')[0])}</text></svg>`}</button>
+<div class="cb"><b>${esc(e.n)}${e.custom?'<span class="tag">Eigene</span>':''}</b><small>${esc(e.c)} · ${esc(d)}</small></div>
+<button class="add ${inPlan.has(e.id)?'in':''}" data-act="add" data-id="${esc(e.id)}">${inPlan.has(e.id)?'Im Plan · nochmal':'Hinzufügen'}</button></article>`}).join('')||'<p class="empty">Keine Übung gefunden.</p>';
+}
+function renderPlan(){
+ const it=plan.items;
+ $('#cnt').textContent=it.length;
+ $('#plan').innerHTML=`
+<div class="ph"><h2>Plan</h2>${it.length?'<button data-act="clear">Alles leeren</button>':''}</div>
+<label>Name des Patienten<input id="pn" data-p="n" value="${esc(plan.n)}" placeholder="z. B. Frau Müller" autocomplete="off"></label>
+<label>Nachricht an den Patienten<textarea id="pm" data-p="m" placeholder="z. B. Bitte täglich morgens durchführen. Bei Schmerzen pausieren.">${esc(plan.m)}</textarea></label>
+<label>Deine WhatsApp-Nummer für Rückmeldungen (optional)<input id="pp" data-p="ph" inputmode="tel" value="${esc(plan.ph)}" placeholder="z. B. 49176 12345678"></label>
+${it.length?`<ol class="items">${it.map((x,i)=>itemHTML(x,i)).join('')}</ol>`:'<div class="empty">Noch keine Übungen. Wähle links eine Übung über „Hinzufügen“ aus.</div>'}
+<div class="sum"><span>${it.length} Übung${it.length===1?'':'en'}</span><span id="dur">${it.length?fmtMin(it.reduce((a,b)=>a+itemSecs(b),0)):'–'}</span></div>
+<div class="act"><button class="sec" data-act="preview" ${it.length?'':'disabled'}>Vorschau</button><button class="pri" data-act="link" ${it.length?'':'disabled'}>Link erstellen</button></div>`;
+}
+function itemHTML(x,i){
+ const e=exInfo(x.id),fe=figEx(x);
+ const n=(k,l,min,max)=>`<label>${l}<input type="number" inputmode="numeric" min="${min}" max="${max}" data-i="${i}" data-f="${k}" value="${x[k]}"></label>`;
+ return`<li class="it"><div class="ih"><span class="th">${fe?svgOf(fe,1):''}</span><div class="nm"><b>${i+1}. ${esc(e.n)}</b><small data-dose="${i}">${esc(dose(x))}</small></div>
+<div class="mv"><button data-act="up" data-i="${i}" aria-label="Nach oben">${IC.up}</button><button data-act="down" data-i="${i}" aria-label="Nach unten">${IC.dn}</button><button data-act="del" data-i="${i}" aria-label="Entfernen">${IC.x}</button></div></div>
+<div class="fs">${n('s','Sätze',1,20)}${n('r','Wdh.',1,100)}${n('h','Halten s',0,600)}${n('rs','Pause s',0,600)}</div>
+<label class="ck"><input type="checkbox" data-i="${i}" data-f="sd" ${x.sd?'checked':''}> Beide Seiten (links &amp; rechts)</label>
+<details class="more"${x.no||x.vd?' open':''}><summary>Hinweis, Video, Tempo</summary>
+<input data-i="${i}" data-f="no" value="${esc(x.no)}" placeholder="Hinweis für den Patienten" aria-label="Hinweis">
+<input data-i="${i}" data-f="vd" value="${esc(x.vd)}" placeholder="Video-Link, z. B. YouTube (optional)" aria-label="Video-Link" inputmode="url">
+<label>Tempo: Sekunden pro Bewegung (hin und zurück)<input type="number" min="1" max="20" data-i="${i}" data-f="tp" value="${x.tp}"></label>
+</details></li>`;
+}
+
+function onInput(e){
+ const t=e.target;
+ if(t.id==='q'){query=t.value;renderGrid();return}
+ if(t.dataset.p){plan[t.dataset.p]=t.value;saveDraft();return}
+ if(t.dataset.f!=null&&t.dataset.i!=null&&plan){
+  const it=plan.items[+t.dataset.i];if(!it)return;const f=t.dataset.f;
+  if(f==='sd')it.sd=t.checked;else if(f==='no'||f==='vd')it[f]=t.value;
+  else{const v=parseInt(t.value,10);if(isNaN(v))return;it[f]=Math.max(f==='s'||f==='r'||f==='tp'?1:0,v)}
+  const d=document.querySelector(`[data-dose="${t.dataset.i}"]`);if(d)d.textContent=dose(it);
+  $('#dur').textContent=fmtMin(plan.items.reduce((a,b)=>a+itemSecs(b),0));saveDraft();
+ }
+}
+function onClick(e){
+ const b=e.target.closest('[data-act]');if(!b)return;
+ const a=b.dataset.act,i=+b.dataset.i,id=b.dataset.id;
+ const acts={
+  cat(){cat=b.dataset.v;renderCats();renderGrid()},
+  add(){plan.items.push(newItem(id));saveDraft();renderPlan();renderGrid();b.blur();flash(b)},
+  info(){openInfo(id)},
+  up(){if(i>0){[plan.items[i-1],plan.items[i]]=[plan.items[i],plan.items[i-1]];saveDraft();renderPlan()}},
+  down(){if(i<plan.items.length-1){[plan.items[i+1],plan.items[i]]=[plan.items[i],plan.items[i+1]];saveDraft();renderPlan()}},
+  del(){const old=JSON.stringify(plan.items);plan.items.splice(i,1);saveDraft();renderPlan();renderGrid();toast('Übung entfernt',()=>{plan.items=JSON.parse(old);saveDraft();renderPlan();renderGrid()})},
+  clear(){const old=JSON.stringify(plan);plan={n:'',m:'',ph:plan.ph,items:[]};saveDraft();renderPlan();renderGrid();toast('Plan geleert',()=>{plan=JSON.parse(old);saveDraft();renderPlan();renderGrid()})},
+  tab(){document.body.className='v-'+b.dataset.v;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));scrollTo(0,0)},
+  preview(){startPlayer(JSON.parse(JSON.stringify(plan)),true)},
+  link(){openLink()},
+  tpl(){openTpl()},
+  custom(){openCustom()},
+  close(){closeModal()},
+  addinfo(){plan.items.push(newItem(id));saveDraft();renderPlan();renderGrid();closeModal();toast('Zum Plan hinzugefügt')},
+  delcustom(){delete custom[id];LS.set('physio.custom',custom);closeModal();renderCats();renderGrid();toast('Eigene Übung gelöscht')}
+ };
+ acts[a]?.();
+}
+function flash(b){b.textContent='Hinzugefügt';b.classList.add('in');}
+let toastT;
+function toast(msg,undo){
+ let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';document.body.appendChild(t)}
+ t.innerHTML=`<span>${esc(msg)}</span>${undo?'<button>Rückgängig</button>':''}`;
+ t.hidden=false;if(undo)t.querySelector('button').onclick=()=>{undo();t.hidden=true};
+ clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,undo?5000:1800);
+}
+
+/* ---------- Dialoge ---------- */
+let animEls=[];
+function openModal(html){const m=$('#modal');m.innerHTML=`<div class="dlg" role="dialog" aria-modal="true"><button class="x" data-act="close" aria-label="Schließen">${IC.x}</button>${html}</div>`;m.hidden=false;animEls=[...m.querySelectorAll('[data-anim]')];startLoop()}
+function closeModal(){$('#modal').hidden=true;$('#modal').innerHTML='';animEls=[]}
+let loopOn=false;
+function startLoop(){if(loopOn)return;loopOn=true;const t0=performance.now();const f=now=>{if(!animEls.length){loopOn=false;return}for(const el of animEls){const ex=EXM[el.dataset.anim];if(!ex)continue;const per=Math.max(2,ex.tp)+Math.min(ex.h,1.5)+0.6;const ph=((now-t0)/1000%per)/per;const mv=Math.max(2,ex.tp)/2/per,hd=Math.min(ex.h,1.5)/per+0.3/per;let u=ph<mv?ph/mv:ph<mv+hd?1:ph<2*mv+hd?1-(ph-mv-hd)/mv:0;el.innerHTML=scene(ex,u)}requestAnimationFrame(f)};requestAnimationFrame(f)}
+function openInfo(id){
+ const e=exInfo(id),fe=e.custom?EXM[e.f]:e;
+ openModal(`<h2>${esc(e.n)}</h2>
+<div class="stg">${fe?`<svg class="fig" viewBox="0 0 200 186" data-anim="${fe.id}">${scene(fe,0)}</svg>`:''}</div>
+${e.st?.length?`<ol>${e.st.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:''}
+${e.tip?`<div class="tip">${esc(e.tip)}</div>`:''}
+<div class="row"><button class="pri big" data-act="addinfo" data-id="${esc(id)}">Zum Plan hinzufügen</button>${e.custom?`<button class="sec" data-act="delcustom" data-id="${esc(id)}">Eigene Übung löschen</button>`:''}</div>`);
+}
+async function openLink(){
+ const code=await encodePlan(plan);
+ let base=LS.get('physio.base','')||defBase();
+ const mk=()=>base?base.split('#')[0]+'#p='+code:'';
+ const draw=()=>{
+  const url=mk();
+  const wa=`https://wa.me/?text=${encodeURIComponent((plan.n?'Hallo '+plan.n+', ':'Hallo, ')+'hier ist dein persönlicher Übungsplan: '+url)}`;
+  openModal(`<h2>Link für ${esc(plan.n||'deinen Patienten')}</h2>
+<label>Adresse, unter der diese Seite veröffentlicht ist<input id="base" value="${esc(base)}" placeholder="z. B. https://deinname.github.io/physio/" inputmode="url"></label>
+${url?`<div class="linkbox" id="lk">${esc(url)}</div>
+<div class="row"><button class="pri" id="cp">Link kopieren</button><a class="sec btn" href="${esc(wa)}" target="_blank" rel="noopener">Per WhatsApp senden</a><button class="sec" id="qrb">QR-Code</button></div>
+<div id="qr"></div>
+<p class="note">Der komplette Plan steckt im Link selbst – es werden keine Patientendaten auf einem Server gespeichert. Änderst du den Plan, erstelle einfach einen neuen Link.</p>`
+:`<p class="note">Damit Patienten den Link öffnen können, muss diese Seite im Internet liegen (z. B. kostenlos über GitHub Pages oder Netlify). Trage oben die Adresse ein. Bis dahin kannst du den Plan mit „Vorschau“ testen.</p>`}`);
+  $('#base').onchange=ev=>{base=ev.target.value.trim();LS.set('physio.base',base);draw()};
+  if(!url)return;
+  $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(url);$('#cp').textContent='✓ Kopiert'}catch(err){const r=document.createRange();r.selectNodeContents($('#lk'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('#cp').textContent='Markiert – jetzt kopieren'}};
+  $('#qrb').onclick=()=>showQR(url);
+ };
+ draw();
+}
+function showQR(url){
+ const box=$('#qr');box.innerHTML='<p>QR-Code wird erstellt …</p>';
+ const go=()=>{box.innerHTML='<div class="qr" id="qrc"></div><p style="text-align:center;font-size:14px;color:var(--mute)">Patient scannt den Code mit der Handykamera.</p>';try{new QRCode($('#qrc'),{text:url,width:220,height:220,correctLevel:QRCode.CorrectLevel.L})}catch(e){box.innerHTML='<p>Link ist zu lang für einen QR-Code. Bitte per Link senden.</p>'}};
+ if(window.QRCode)return go();
+ const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=go;s.onerror=()=>box.innerHTML='<p>QR-Code konnte nicht geladen werden.</p>';document.head.appendChild(s);
+}
+function openTpl(){
+ const tp=LS.get('physio.tpl',{});const names=Object.keys(tp);
+ openModal(`<h2>Vorlagen</h2><p style="margin:0;color:var(--mute)">Speichere häufige Pläne (z. B. „Knie nach OP – Woche 1“) und lade sie für neue Patienten.</p>
+<div class="row"><input id="tn" placeholder="Name der Vorlage" aria-label="Name der Vorlage"><button class="pri" id="ts" ${plan.items.length?'':'disabled'}>Aktuellen Plan speichern</button></div>
+${names.length?`<ul class="tl">${names.map(n=>`<li><span>${esc(n)} <small style="color:var(--mute)">· ${tp[n].items.length} Übungen</small></span><button class="sec" data-tl="${esc(n)}">Laden</button><button data-td="${esc(n)}" aria-label="Löschen">${IC.x}</button></li>`).join('')}</ul>`:'<p class="empty">Noch keine Vorlagen gespeichert.</p>'}`);
+ $('#ts').onclick=()=>{const n=$('#tn').value.trim()||('Vorlage '+(names.length+1));tp[n]={items:plan.items,m:plan.m};LS.set('physio.tpl',tp);openTpl();toast('Vorlage gespeichert')};
+ $('#modal').querySelectorAll('[data-tl]').forEach(b=>b.onclick=()=>{const t=tp[b.dataset.tl];plan.items=JSON.parse(JSON.stringify(t.items));if(t.m&&!plan.m)plan.m=t.m;saveDraft();closeModal();renderPlan();renderGrid();toast('Vorlage geladen')});
+ $('#modal').querySelectorAll('[data-td]').forEach(b=>b.onclick=()=>{delete tp[b.dataset.td];LS.set('physio.tpl',tp);openTpl()});
+}
+function openCustom(){
+ openModal(`<h2>Eigene Übung anlegen</h2>
+<label>Name<input id="cn" placeholder="z. B. Theraband-Rudern"></label>
+<label>Kategorie<select id="cc">${CATS.slice(1).map(c=>`<option>${c}</option>`).join('')}</select></label>
+<label>Anleitung (ein Schritt pro Zeile)<textarea id="cs" rows="4" placeholder="Theraband an der Türklinke befestigen.&#10;Ellenbogen nach hinten ziehen.&#10;Langsam zurück."></textarea></label>
+<label>Hinweis (optional)<input id="ct"></label>
+<label>Animation (ähnliche Bewegung, optional)<select id="cf"><option value="">Keine Animation</option>${EX.map(e=>`<option value="${e.id}">${esc(e.n)}</option>`).join('')}</select></label>
+<div class="fs"><label>Sätze<input id="c_s" type="number" value="3" min="1"></label><label>Wdh.<input id="c_r" type="number" value="10" min="1"></label><label>Halten s<input id="c_h" type="number" value="0" min="0"></label><label>Pause s<input id="c_rs" type="number" value="30" min="0"></label></div>
+<label class="ck"><input type="checkbox" id="c_sd"> Beide Seiten</label>
+<button class="pri big" id="csave">Speichern und zum Plan hinzufügen</button>`);
+ $('#csave').onclick=()=>{
+  const n=$('#cn').value.trim();if(!n){$('#cn').focus();$('#cn').style.borderColor='#e5484d';return}
+  const id='u'+Date.now().toString(36);
+  const fe=EXM[$('#cf').value];
+  custom[id]={n,c:$('#cc').value,st:$('#cs').value.split('\n').map(s=>s.trim()).filter(Boolean),tip:$('#ct').value.trim(),f:$('#cf').value,s:+$('#c_s').value||1,r:+$('#c_r').value||1,h:+$('#c_h').value||0,rs:+$('#c_rs').value||0,sd:$('#c_sd').checked,tp:fe?fe.tp:3};
+  LS.set('physio.custom',custom);plan.items.push(newItem(id));saveDraft();closeModal();renderCats();renderGrid();renderPlan();toast('Eigene Übung gespeichert');
+ };
+}
+
+/* ---------- Player (Patient) ---------- */
+let P=null; // laufender Zustand
+const AC={ctx:null,on:LS.get('physio.snd',true),voice:LS.get('physio.voice',true)};
+function beep(f=880,d=.12,v=.18){if(!AC.on)return;try{AC.ctx=AC.ctx||new (window.AudioContext||window.webkitAudioContext)();const o=AC.ctx.createOscillator(),g=AC.ctx.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(v,AC.ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.ctx.currentTime+d);o.connect(g).connect(AC.ctx.destination);o.start();o.stop(AC.ctx.currentTime+d)}catch(e){}}
+let deVoice=null;
+function say(t){if(!AC.voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';if(!deVoice)deVoice=speechSynthesis.getVoices().find(v=>/^de/i.test(v.lang));if(deVoice)u.voice=deVoice;u.rate=1.02;speechSynthesis.speak(u)}catch(e){}}
+let wake=null;async function lockWake(){try{wake=await navigator.wakeLock?.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(P&&P.run&&document.visibilityState==='visible')lockWake()});
+const NUM=['null','eins','zwei','drei','vier','fünf','sechs','sieben','acht','neun','zehn','elf','zwölf','dreizehn','vierzehn','fünfzehn','sechzehn','siebzehn','achtzehn','neunzehn','zwanzig'];
+
+function planKey(pl){let h=0;const s=JSON.stringify(pl.items.map(i=>[i.id,i.s,i.r,i.h]))+pl.n;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return'physio.done.'+h}
+function startPlayer(pl,preview){
+ P={pl,preview,seq:[],idx:0,el:0,run:false,ev:{}};
+ renderStart();
+}
+function renderStart(){
+ const pl=P.pl,done=LS.get(planKey(pl),[]);
+ const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return d.toLocaleDateString('de-DE')});
+ const total=pl.items.reduce((a,b)=>a+itemSecs(b),0);
+ document.body.className='';
+ $('#app').innerHTML=`<div class="pl">
+<div class="pt"><div class="wrap">${P.preview?`<button class="blk" data-pa="exit" style="margin-bottom:14px">${IC.back} Zurück zum Editor</button>`:''}
+<h1>${pl.n?'Hallo '+esc(pl.n)+','+'<br>':''}dein Übungsplan</h1><p>${pl.items.length} Übungen · ${fmtMin(total)}${pl.d?' · erstellt am '+esc(pl.d):''}</p>
+${pl.m?`<div class="msg">${esc(pl.m)}</div>`:''}</div></div>
+<div class="wrap" style="padding-bottom:40px">
+<ol class="ov">${pl.items.map((it,i)=>{const e=exInfo(it.id,it.cx),fe=figEx(it);return`<li><span class="n">${i+1}</span><span class="th">${fe?svgOf(fe,1):''}</span><div><b>${esc(e.n)}</b><small>${esc(dose(it))}</small>${it.vd&&/^https?:/i.test(it.vd)?` · <a href="${esc(it.vd)}" target="_blank" rel="noopener">Video</a>`:''}</div></li>`}).join('')}</ol>
+<div class="row" style="max-width:720px;align-items:center"><button class="pri big" data-pa="go" style="flex:0 1 auto">${IC.play} Übungen starten</button>
+<div class="stats"><span>Letzte 7 Tage:</span>${days.map(d=>`<span class="dot ${done.includes(d)?'on':''}" title="${d}"></span>`).join('')}<span>${done.length?done.length+'× erledigt':''}</span></div></div>
+<p class="warn">Tipp: Handy hinlegen, Ton an – die Ansage zählt mit und sagt dir, wann du halten oder die Seite wechseln sollst. Bei stechenden Schmerzen, Schwindel oder Taubheit die Übung abbrechen und mit deiner Therapeutin bzw. deinem Therapeuten sprechen.</p>
+</div></div>`;
+}
+function buildSeq(pl){
+ const seq=[];
+ pl.items.forEach((it,i)=>{
+  const sides=it.sd?2:1;
+  for(let sd=1;sd<=sides;sd++){
+   seq.push({k:'prep',i,sd,d:sd===2?6:(i===0?6:10)});
+   for(let s=1;s<=it.s;s++){
+    seq.push({k:'work',i,sd,s,d:it.r*(it.tp+it.h)});
+    if(s<it.s&&it.rs>0)seq.push({k:'rest',i,sd,s,d:it.rs});
+   }
+  }
+ });
+ return seq;
+}
+function go(){
+ P.seq=buildSeq(P.pl);P.idx=0;P.el=0;P.run=true;P.ev={};
+ try{AC.ctx=AC.ctx||new (window.AudioContext||window.webkitAudioContext)();AC.ctx.resume()}catch(e){}
+ lockWake();renderRun();enterBlock();P.last=performance.now();requestAnimationFrame(tick);
+}
+function renderRun(){
+ const pa=AC.on,vo=AC.voice;
+ const r=document.createElement('div');r.className='run';r.id='run';
+ r.innerHTML=`<div class="rtop"><button data-pa="stop" aria-label="Beenden">${IC.x}</button><div class="pg"><i id="pgb"></i></div><small id="pgt"></small></div>
+<div class="rmain"><div class="rstage" id="stg"><span class="side" id="side" hidden></span><svg class="fig" viewBox="0 0 200 186" id="fsvg"></svg><div class="nofig" id="nofig" hidden></div></div>
+<div class="rinfo"><div class="lbl" id="lbl"></div><h2 id="nm"></h2><div class="chipr" id="chips"></div>
+<div class="cnt"><span class="num" id="num"></span><span class="of" id="of"></span><span class="what" id="what"></span></div>
+<div id="pnote"></div><ol id="steps"></ol><div id="vid"></div></div></div>
+<div class="rbot"><button class="tg" data-pa="snd" aria-pressed="${pa}">Ton</button><button data-pa="prev" aria-label="Vorherige Übung">${IC.prev}</button><button class="play" data-pa="pp" id="ppb" aria-label="Pause">${IC.pause}</button><button data-pa="next" aria-label="Weiter">${IC.next}</button><button class="tg" data-pa="voice" aria-pressed="${vo}">Stimme</button></div>`;
+ document.body.appendChild(r);
+}
+function cur(){return P.seq[P.idx]}
+function enterBlock(){
+ const b=cur();if(!b)return finish();
+ const it=P.pl.items[b.i],e=exInfo(it.id,it.cx),fe=figEx(it);
+ P.ev={rep:-1,ph:'',sec:-1};
+ $('#nm').textContent=e.n;
+ const chips=[dose(it)];if(it.sd)chips.unshift(b.sd===1?'Seite 1 von 2':'Seite 2 von 2');
+ $('#chips').innerHTML=chips.map(c=>`<span>${esc(c)}</span>`).join('');
+ $('#pnote').innerHTML=it.no?`<div class="pnote">${esc(it.no)}</div>`:'';
+ $('#steps').innerHTML=(e.st||[]).map(s=>`<li>${esc(s)}</li>`).join('');
+ $('#vid').innerHTML=it.vd&&/^https?:/i.test(it.vd)?`<a href="${esc(it.vd)}" target="_blank" rel="noopener">Video zur Übung ansehen</a>`:'';
+ $('#nofig').hidden=!!fe;$('#fsvg').style.display=fe?'':'none';$('#nofig').textContent=e.n;
+ const sd=$('#side');sd.hidden=!it.sd;sd.textContent=b.sd===1?'Seite 1':'Seite 2';
+ $('#stg').classList.toggle('rest',b.k==='rest');
+ const n=P.pl.items.length;$('#pgt').textContent=`Übung ${b.i+1} / ${n}`;
+ if(b.k==='prep'){
+  $('#lbl').textContent=b.sd===2?'Seitenwechsel':(b.i===0?'Gleich geht’s los':'Nächste Übung');
+  say(b.sd===2?'Seite wechseln.':(b.i===0?'Los geht’s mit: ':'Nächste Übung: ')+e.n);
+ }else if(b.k==='rest'){$('#lbl').textContent='Pause';say('Pause.');beep(520,.25)}
+ else{$('#lbl').textContent=`Satz ${b.s} von ${it.s}`;beep(990,.3)}
+ draw(0);
+}
+function draw(dt){
+ const b=cur();if(!b)return;const it=P.pl.items[b.i],fe=figEx(it);
+ if(P.run)P.el+=dt;
+ const left=b.d-P.el;let u=0,num='',of='',what='';
+ if(b.k==='work'){
+  const per=it.tp+it.h,rep=Math.min(it.r-1,Math.floor(P.el/per)),w=P.el-rep*per,half=it.tp/2;
+  let ph;
+  if(w<half){u=w/half;ph='in'}else if(w<half+it.h){u=1;ph='hold'}else{u=1-(w-half-it.h)/half;ph='out'}
+  if(it.h>=3&&ph==='hold'){num=fmtT(half+it.h-w);of='s';what=it.r>1?`halten · Wiederholung ${rep+1} von ${it.r}`:'halten'}
+  else if(it.r>1){num=String(rep+1);of='/ '+it.r;what=it.h>=1&&ph==='hold'?'halten':'Wiederholungen'}
+  else{num=fmtT(left);of='s';what=ph==='in'?'in Position gehen':'zurück'}
+  if(P.run){
+   if(rep!==P.ev.rep){P.ev.rep=rep;if(rep>0)beep(760,.08,.1)}
+   if(ph!==P.ev.ph){
+    if(ph==='hold'&&it.h>=3)say('Halten');
+    else if(ph==='out'&&it.h>=3)say('Und lösen');
+    else if(ph==='hold'&&it.r>1&&rep+1<=20&&it.h<3)say(NUM[rep+1]);
+    else if(ph==='in'&&it.r>1&&it.h===0&&rep+1<=20)say(NUM[rep+1]);
+    P.ev.ph=ph;
+   }
+   if(ph==='hold'&&it.h>=3){const sec=Math.ceil(half+it.h-w);if(sec!==P.ev.sec){P.ev.sec=sec;if(sec<=3&&sec>0)beep(660,.07,.1)}}
+  }
+ }else{
+  num=fmtT(left);of='s';
+  what=b.k==='rest'?`Nächster Satz: ${b.s+1} von ${it.s}`:'Mach dich bereit';
+  if(P.run){const sec=Math.ceil(left);if(sec!==P.ev.sec){P.ev.sec=sec;if(sec<=3&&sec>0)beep(660,.09)}}
+ }
+ if(fe)$('#fsvg').innerHTML=scene(fe,Math.max(0,Math.min(1,u)),b.sd===2);
+ $('#num').textContent=num;$('#of').textContent=of;$('#what').textContent=what;
+ const tot=P.seq.reduce((a,x)=>a+x.d,0),doneT=P.seq.slice(0,P.idx).reduce((a,x)=>a+x.d,0)+P.el;
+ $('#pgb').style.width=(100*doneT/tot).toFixed(1)+'%';
+ if(P.run&&P.el>=b.d){P.idx++;P.el=0;enterBlock()}
+}
+function tick(now){
+ if(!P||!$('#run'))return;
+ const dt=Math.min(.25,(now-P.last)/1000);P.last=now;
+ draw(dt);requestAnimationFrame(tick);
+}
+function setRun(on){P.run=on;$('#ppb').innerHTML=on?IC.pause:IC.play;$('#ppb').setAttribute('aria-label',on?'Pause':'Weiter');$('#run').classList.toggle('paused',!on);if(!on){try{speechSynthesis.cancel()}catch(e){}}else lockWake()}
+function jump(dirn){
+ const b=cur();if(!b)return;
+ if(dirn>0){P.idx++;}
+ else{ // an den Anfang dieser Übung bzw. der vorherigen
+  let j=P.idx;const startOf=k=>{while(k>0&&P.seq[k-1].i===P.seq[k].i)k--;return k};
+  const s=startOf(j);j=(P.el<2&&s===P.idx&&s>0)?startOf(s-1):s;P.idx=j;
+ }
+ P.el=0;enterBlock();
+}
+function finish(){
+ const r=$('#run');if(r)r.remove();P.run=false;try{wake?.release()}catch(e){}
+ const k=planKey(P.pl),done=LS.get(k,[]),today=new Date().toLocaleDateString('de-DE');
+ if(!done.includes(today)){done.push(today);LS.set(k,done.slice(-60))}
+ say('Geschafft! Super gemacht.');beep(880,.15);setTimeout(()=>beep(1175,.25),160);
+ const pl=P.pl;
+ $('#app').innerHTML=`<div class="pl"><div class="pt"><div class="wrap"><h1>Geschafft!</h1><p>Super gemacht${pl.n?', '+esc(pl.n):''}. Das war Training Nr. ${done.length} mit diesem Plan.</p></div></div>
+<div class="wrap"><div class="done">
+<h2 style="font-size:24px">Wie ging es dir?</h2>
+<div class="fb" id="fb"><button data-v="zu leicht">Zu leicht</button><button data-v="genau richtig">Genau richtig</button><button data-v="zu schwer">Zu schwer</button></div>
+<label><span>Schmerz während der Übungen: <b id="pv">0</b> von 10</span><input type="range" id="pain" min="0" max="10" value="0"></label>
+<label>Anmerkung (optional)<textarea id="fbn" placeholder="z. B. Übung 3 hat im Knie gezogen"></textarea></label>
+<div class="row" id="fbact"></div>
+<div class="row"><button class="sec" data-pa="again">Nochmal machen</button><button class="sec" data-pa="home">Zur Übersicht</button>${P.preview?'<button class="blk" data-pa="exit">Zurück zum Editor</button>':''}</div>
+</div></div></div>`;
+ let mood='';
+ const upd=()=>{
+  $('#pv').textContent=$('#pain').value;
+  const txt=`Rückmeldung zum Übungsplan${pl.n?' von '+pl.n:''} (${today}): erledigt, Schwierigkeit: ${mood||'–'}, Schmerz: ${$('#pain').value}/10.${$('#fbn').value.trim()?' Anmerkung: '+$('#fbn').value.trim():''}`;
+  const ph=(pl.ph||'').replace(/\D/g,'').replace(/^00/,'');
+  $('#fbact').innerHTML=(ph?`<a class="pri btn" target="_blank" rel="noopener" href="https://wa.me/${ph}?text=${encodeURIComponent(txt)}">Rückmeldung per WhatsApp senden</a>`:'')+`<button class="sec" id="fbc">Rückmeldung kopieren</button>`;
+  $('#fbc').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('#fbc').textContent='✓ Kopiert'}catch(e){$('#fbc').textContent='Kopieren nicht möglich'}};
+ };
+ $('#fb').onclick=e=>{const b=e.target.closest('button');if(!b)return;mood=b.dataset.v;$('#fb').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));upd()};
+ $('#pain').oninput=upd;$('#fbn').oninput=upd;upd();
+}
+function onPlayerClick(e){
+ const b=e.target.closest('[data-pa]');if(!b||!P)return;
+ const a=b.dataset.pa;
+ if(a==='go'||a==='again')go();
+ else if(a==='home')renderStart();
+ else if(a==='exit'){const r=$('#run');if(r)r.remove();P=null;try{speechSynthesis.cancel()}catch(e){}renderBuilder()}
+ else if(a==='stop'){const r=$('#run');if(r)r.remove();P.run=false;try{speechSynthesis.cancel();wake?.release()}catch(e){}renderStart()}
+ else if(a==='pp')setRun(!P.run);
+ else if(a==='next')jump(1);
+ else if(a==='prev')jump(-1);
+ else if(a==='snd'){AC.on=!AC.on;LS.set('physio.snd',AC.on);b.setAttribute('aria-pressed',AC.on)}
+ else if(a==='voice'){AC.voice=!AC.voice;LS.set('physio.voice',AC.voice);b.setAttribute('aria-pressed',AC.voice);if(!AC.voice)try{speechSynthesis.cancel()}catch(e){}}
+}
+
+/* ---------- Start ---------- */
+document.addEventListener('click',e=>{if(e.target.closest('[data-pa]'))return onPlayerClick(e);onClick(e)});
+document.addEventListener('input',onInput);
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!$('#modal').hidden)closeModal();
+ if($('#run')&&!/INPUT|TEXTAREA/.test(e.target.tagName)){if(e.key===' '){e.preventDefault();setRun(!P.run)}if(e.key==='ArrowRight')jump(1);if(e.key==='ArrowLeft')jump(-1)}
+});
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+window.claude?.hot?.snapshot?.(()=>({plan}));
+async function boot(d){
+ const m=location.hash.match(/[#&]p=([\w-]+)/)||location.search.match(/[?&]p=([\w-]+)/);
+ if(m){
+  try{startPlayer(await decodePlan(m[1]),false)}
+  catch(err){$('#app').innerHTML=`<div class="wrap err"><h1>Plan konnte nicht geöffnet werden</h1><p>Der Link ist unvollständig oder beschädigt. Bitte frag deine Therapeutin bzw. deinen Therapeuten nach einem neuen Link.</p></div>`}
+  return;
+ }
+ if(document.documentElement.dataset.mode==='player'){$('#app').innerHTML=`<div class="wrap err"><h1>Dein Übungsplan</h1><p>Bitte öffne den persönlichen Link, den du von deiner Therapeutin bzw. deinem Therapeuten bekommen hast.</p></div>`;return}
+ plan=d?.plan||LS.get('physio.draft',null)||{n:'',m:'',ph:'',items:[]};
+ renderBuilder();
+}
+window.__physio={EX,scene,encodePlan,decodePlan};
+const hot=window.claude?.hot;
+if(hot?.ready)hot.ready(d=>boot(d));else boot(hot?.data??{});
+}
+</script>
+</body>
+</html>
