@@ -35,7 +35,7 @@ a{color:var(--ink)}
 .fig .o{fill:none;stroke:var(--stage);stroke-width:2.6;stroke-linejoin:round}
 .fig .b{fill:#55595e}.fig .bf{fill:#c9ccd0}.fig .hr{fill:#2d3034}
 .fig .fl{stroke:#d6d6d6;stroke-width:1}.fig .mat{fill:#ececec}.fig .pr{stroke:#b4b4b4;stroke-width:3;fill:none}
-.fig .wall{fill:#f1f1f1}.fig .wl{stroke:#cfcfcf;stroke-width:1.2}.fig .arw{fill:none;stroke:var(--acc);stroke-width:1.6;stroke-linecap:round}.fig .band{stroke:#b84a4a;stroke-width:2.2}.fig .step{fill:#dcdcdc}
+.fig .wall{fill:#f1f1f1}.fig .wl{stroke:#cfcfcf;stroke-width:1.2}.fig .mpo{fill:none;stroke:var(--stage);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;opacity:.9}.fig .mp{fill:none;stroke:var(--acc);stroke-width:1.5;stroke-dasharray:2.5 3;stroke-linecap:round}.fig .mph{fill:none;stroke:var(--acc);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.fig .arw{fill:none;stroke:var(--acc);stroke-width:1.6;stroke-linecap:round}.fig .band{stroke:#b84a4a;stroke-width:2.2}.fig .step{fill:#dcdcdc}
 /* Editor */
 .bar{border-bottom:1px solid var(--line)}
 .bar .wrap{display:flex;align-items:center;gap:4px;min-height:64px;flex-wrap:wrap}
@@ -267,7 +267,16 @@ function place(o,ex){
    setPar(o,par,(a+b)/2);
   }
  }
- return run(o);
+ let f=run(o);
+ if(ex.ik){o={...o};for(const[i,x,h]of ex.ik){const H=f.P.hip,vx=x-H[0],vy=(S-h)-H[1],D=Math.min(Math.hypot(vx,vy),LEN.TH+LEN.SH-.01),b=Math.atan2(vx,-vy)/R,al=Math.acos(Math.max(-1,Math.min(1,(LEN.TH**2+D*D-LEN.SH**2)/(2*LEN.TH*D))))/R,th=b-al,K=add(H,dir(th,LEN.TH));o['th'+i]=th;o['sh'+i]=Math.atan2(x-K[0],-((S-h)-K[1]))/R}f=run(o)}
+ // Kopf darf nicht in den Boden sinken: Nacken minimal beugen
+ const low=f=>f.P.head[1]+9.2-S;
+ if(low(f)>0){
+  o={...o};const h0=o.h;let best=null;
+  for(let d=2;d<=70&&!best;d+=2)for(const sg of[1,-1]){o.h=h0+d*sg;const g=run(o);if(low(g)<=0){best=g;break}}
+  if(best)f=best;
+ }
+ return f;
 }
 const f1=v=>v.toFixed(1);
 function cap(p,q,r1,r2){
@@ -287,33 +296,33 @@ function torso(P,front,back){
  }
  return'M'+[...L,...Rr.reverse()].map(q=>f1(q[0])+' '+f1(q[1])).join('L')+'Z';
 }
-function headSVG(P,side,r){
+function headParts(P,side,r){
  const hd=P.hd,c=P.head;
- const el=(q,rx,ry,rot,cl)=>`<ellipse class="${cl}" cx="${f1(q[0])}" cy="${f1(q[1])}" rx="${rx}" ry="${ry}" transform="rotate(${f1(rot)} ${f1(q[0])} ${f1(q[1])})"/>`;
- let parts;
- if(side){const cr=add(c,dir(hd-90,.8)),jw=add(add(c,dir(hd+90,3.4)),dir(hd+180,4));parts=[[cr,8.4,9.4,hd],[jw,5,6,hd+20]]}
- else{const jw=add(add(c,dir(hd+180,4)),dir(hd+90,r*2.6));parts=[[add(c,dir(hd+90,r*.8)),8,9.6,hd],[jw,5.6,5.8,hd]]}
- let s=parts.map(([q,a,b,rot])=>el(q,a,b,rot,'o')).join('')+parts.map(([q,a,b,rot])=>el(q,a,b,rot,'b')).join('');
-
- return s;
+ const el=(q,rx,ry,rot)=>`<ellipse cx="${f1(q[0])}" cy="${f1(q[1])}" rx="${rx}" ry="${ry}" transform="rotate(${f1(rot)} ${f1(q[0])} ${f1(q[1])})"/>`;
+ if(side){const cr=add(c,dir(hd-90,.8)),jw=add(add(c,dir(hd+90,3.2)),dir(hd+180,3.6));return[el(cr,8.4,9.4,hd),el(jw,5.2,6.2,hd+20)]}
+ const jw=add(add(c,dir(hd+180,4)),dir(hd+90,r*2.6));return[el(add(c,dir(hd+90,r*.8)),8,9.6,hd),el(jw,5.6,5.8,hd)];
 }
+const circ=(q,r)=>`<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="${r}"/>`;
+const pth=d=>`<path d="${d}"/>`;
+// Teile ohne innere Konturen zu einer Silhouette verschmelzen
+function merged(list,far){return`<g class="o">${list.join('')}</g><g class="${far?'bf':'b'}">${list.join('')}</g>`}
 function part(d,far){return`<path class="o" d="${d}"/><path class="${far?'bf':'b'}" d="${d}"/>`}
 function figSVG(f){
  const P=f.P,s=f.v!=='f';
  const arm=i=>cap(s?P.sh:P['S'+i],P['e'+i],5.3,3.9)+cap(P['e'+i],P['w'+i],3.8,2.7)+cap(P['w'+i],P['q'+i],2.9,2.3);
- const leg=i=>cap(s?P.hip:P['H'+i],P['k'+i],9,5.8)+cap(P['k'+i],P['n'+i],5.6,3.3)+cap(P['c'+i],P['o'+i],3.8,2.3);
- const neck=cap(P.neck,P.hb,4.6,4.4);
+ const thigh=i=>cap(s?P.hip:P['H'+i],P['k'+i],9,5.8),shin=i=>cap(P['k'+i],P['n'+i],5.6,3.3)+cap(P['c'+i],P['o'+i],3.8,2.3);
+ const leg=i=>thigh(i)+shin(i);
+ const neck=pth(cap(P.neck,P.hb,4.6,4.4));
  let o='';
  if(s){
   o+=part(arm(2),1)+part(leg(2),1);
-  o+=part(neck,0)+part(torso(P,[8,8.5,8,10.5,9,5],[10.5,9.5,7.5,9,8.5,5]),0);
-  o+=headSVG(P,1,0);
-  o+=part(leg(1),0)+part(arm(1),0);
+  o+=merged([neck,pth(torso(P,[8,8.5,8,10.5,9,5],[10.5,9.5,7.5,9,8.5,5])),circ(add(P.hip,dir(f.t+180-30,1.5)),9.6),pth(thigh(1)),...headParts(P,1,0)]);
+  o+=part(shin(1),0)+part(arm(1),0);
  }else{
   const lying=Math.abs(Math.sin(f.t*R))>.7;
-  o+=part(leg(2),lying)+part(leg(1),0);
-  o+=part(neck,0)+part(torso(P,[12,11.5,10,12.5,14.5,6],[12,11.5,10,12.5,14.5,6]),0);
-  o+=headSVG(P,0,f.r);
+  if(lying)o+=part(leg(2),1);
+  o+=merged([neck,pth(torso(P,[12,11.5,10,12.5,14.5,6],[12,11.5,10,12.5,14.5,6])),pth(thigh(1)),...(lying?[]:[pth(thigh(2))]),...headParts(P,0,f.r)]);
+  o+=(lying?'':part(shin(2),0))+part(shin(1),0);
   o+=part(arm(2),lying)+part(arm(1),0);
  }
  return o;
@@ -322,7 +331,7 @@ function propSVG(list,A,C,after){
  let s='';
  for(const it of list){
   const[p,a,b]=Array.isArray(it)?it:[it];
-  if(after){if(p==='rot'){const h=C.P.head,y=h[1]-19;s+=`<path class="arw" d="M${f1(h[0]-15)} ${f1(y+6)}Q${f1(h[0])} ${f1(y-6)} ${f1(h[0]+15)} ${f1(y+6)}M${f1(h[0]-15)} ${f1(y+6)}l1-6M${f1(h[0]-15)} ${f1(y+6)}l6 1M${f1(h[0]+15)} ${f1(y+6)}l-1-6M${f1(h[0]+15)} ${f1(y+6)}l-6 1"/>`}if(p==='band')s+=`<line class="band" x1="${f1(C.P.w1[0])}" y1="${f1(C.P.w1[1])}" x2="${f1(C.P.w2[0])}" y2="${f1(C.P.w2[1])}"/>`;continue}
+  if(after){if(p==='arc'){const c=C.P[a],[r,a0,a1]=[b,it[3],it[4]],n=12,pts=[];for(let i=0;i<=n;i++)pts.push(add(c,dir(a0+(a1-a0)*i/n,r)));const e=pts[n],q=pts[n-2],g=Math.atan2(e[1]-q[1],e[0]-q[0]);const hx=k=>f1(e[0]+Math.cos(g+k)*6)+' '+f1(e[1]+Math.sin(g+k)*6);s+=`<path class="arw" d="M${pts.map(p=>f1(p[0])+' '+f1(p[1])).join('L')}M${hx(2.5)}L${f1(e[0])} ${f1(e[1])}L${hx(-2.5)}"/>`}if(p==='rot'){const h=C.P.head,y=h[1]-19;s+=`<path class="arw" d="M${f1(h[0]-15)} ${f1(y+6)}Q${f1(h[0])} ${f1(y-6)} ${f1(h[0]+15)} ${f1(y+6)}M${f1(h[0]-15)} ${f1(y+6)}l1-6M${f1(h[0]-15)} ${f1(y+6)}l6 1M${f1(h[0]+15)} ${f1(y+6)}l-1-6M${f1(h[0]+15)} ${f1(y+6)}l-6 1"/>`}if(p==='band')s+=`<line class="band" x1="${f1(C.P.w1[0])}" y1="${f1(C.P.w1[1])}" x2="${f1(C.P.w2[0])}" y2="${f1(C.P.w2[1])}"/>`;continue}
   if(p==='mat')s+=`<rect class="mat" x="4" y="${FLOOR-5}" width="192" height="5"/>`;
   else if(p==='chair'){const[x,y]=A.P.hip;s+=`<path class="pr" d="M${f1(x-17)} ${f1(y+11)}H${f1(x+19)}M${f1(x-14)} ${f1(y+11)}V${FLOOR}M${f1(x+16)} ${f1(y+11)}V${FLOOR}M${f1(x-15)} ${f1(y+11)}L${f1(x-19)} ${f1(y-30)}"/>`}
   else if(p==='wall')s+=`<rect class="wall" x="${a}" y="6" width="${200-a}" height="${FLOOR-6}"/><line class="wl" x1="${a}" y1="6" x2="${a}" y2="${FLOOR}"/>`;
@@ -410,7 +419,7 @@ const POSES={
  s3:{b:'st',A:{a:3},B:{a:165}},
  s4:{b:'sf',A:{a:85,e:95},B:{a:155,e:15}},
  s5:{b:'sf',props:['band'],A:{a:6,e:-60},B:{a:6,e:75}},
- s6:{b:'st',pin:['g','n1',FEET,50],props:[['wall',148]],solve:[['t',0,50,'w1','x',145]],A:{t:22,ua:90,fa:90,ha:2},B:{t:30,ua:128,fa:62,ha:2}},
+ s6:{b:'st',mp:[],pin:['g','n1',FEET,50],props:[['wall',148]],solve:[['t',0,50,'w1','x',145]],A:{t:22,ua:90,fa:90,ha:2},B:{t:30,ua:128,fa:62,ha:2}},
  s7:{b:'st',A:{a:-4},B:{a:-45,u:-6,h:-6}},
  s8:{b:'sf',A:{a:15},B:{a1:-72,a2:35,e2:-125}},
  s9:{b:'st',A:{a1:150,e1:20},B:{a1:172,e1:150,a2:150,e2:110}},
@@ -421,9 +430,9 @@ const POSES={
  r5:{b:'pr',A:{},B:{u:-20,h:-8,ua:80,fa:80,ha:80,th:281,sh:282,ft:270}},
  r6:{b:'si',A:{ua:null,fa:null,ha:null,a:25,e:165},B:{ua:null,fa:null,ha:null,a:25,e:165,u:-22,h:2}},
  r7:{b:'pr',solve:[['t',30,96,'q2','y',2.4]],A:{ua:228,fa:92,ha:92,h:-5},B:{ua:178,fa:178,ha:95,h:-18,u:-10}},
- r8:{b:'hk',A:{},B:{th1:-25,sh1:115,ft1:40,ua1:35,fa1:75,ha1:75}},
- r9:{b:'hk',A:{cv:-4},B:{cv:3}},
- h1:{b:'hk',pin:['g','n1',['c1','o1'],137],solve:[['t',-150,-80,'neck','y',6]],A:{},B:{th:75,sh:165,ua:93,fa:93,ha:93}},
+ r8:{b:'hk',mp:['k1'],A:{},B:{th1:-25,sh1:115,ft1:40,ua1:35,fa1:75,ha1:75}},
+ r9:{b:'hk',props:[['arc','hip',17,40,-25]],A:{cv:-5,t:-93},B:{cv:4,t:-84}},
+ h1:{b:'hk',mp:['hip'],pin:['g','n1',['c1','o1'],137],solve:[['t',-150,-80,'neck','y',6]],A:{},B:{u:14,th:75,sh:165,ua:93,fa:93,ha:93}},
  h2:{b:'st',A:{th:180,sh:180,ua:90,fa:90,ha:90},B:{t:38,th:100,sh:205,ua:90,fa:90,ha:90}},
  h3:{b:'st',pin:['g','n1',['c1','o1'],116],solve:[['sh2',150,300,'o2','y',2.3]],A:{th1:158,sh1:182,th2:205,ft2:150},B:{th1:95,sh1:180,th2:188,ft2:172}},
  h4:{b:'sf',pin:['g','n2',['n2','o2'],92],A:{a:35,e:-105},B:{a:35,e:-105,l1:35,t:-5}},
@@ -440,7 +449,7 @@ const POSES={
  k6:{b:'st',pin:['g','n2',['c2','o2'],100],A:{},B:{th1:198,sh1:338,ft1:262,ua1:209,fa1:212,ha1:240,ua2:70,fa2:70,ha2:70}},
  k7:{b:'su',A:{th1:60,sh1:60,ft1:-25,ua:75,fa:95,ha:95},B:{th1:12,sh1:12,ft1:-80,ua:55,fa:85,ha:85}},
  f1:{b:'st',pin:['g','o1',FEET,111],A:{},B:{ft:132}},
- f2:{b:'st',pin:['g','n2',['c2','o2'],44],props:[['wall',150]],solve:[['t',0,45,'w1','x',147],['sh1',140,230,'n1','y',3.8]],A:{th2:212,sh2:212,th1:150,ua:88,fa:88,ha:2},B:{th2:222,sh2:222,th1:138,ua:88,fa:88,ha:2}},
+ f2:{b:'st',pin:['g','n2',['c2','o2'],44],props:[['wall',150]],solve:[['t',0,45,'w1','x',147]],ik:[[1,128,3.8]],A:{th2:212,sh2:212,th1:150,ua:88,fa:88,ha:2},B:{th2:222,sh2:222,th1:138,ua:88,fa:88,ha:2}},
  f3:{b:'st',A:{ft:62},B:{ft:135}},
  f4:{b:'su',A:{ft:-20},B:{ft:50}},
  b1:{b:'st',pin:['g','n2',['c2','o2'],100],A:{a:8},B:{th1:100,sh1:190,ft1:120,a:22}},
@@ -448,24 +457,53 @@ const POSES={
  c1:{b:'pr',pin:['g','o1',['o1','o2'],30],solve:[['t',60,100,'e1','y',4]],A:{th:null,sh:null,ft:180,ua:180,fa:90,ha:90},B:{th:null,sh:null,ft:180,ua:180,fa:90,ha:90,cv:1.5}},
  c2:{b:'sl',pin:['g','n2',['n2','o2'],172],solve:[['t',-100,-50,'e2','y',4]],A:{th:93,ua2:180,fa2:270,ha2:270,a1:5},B:{th:104,ua2:180,fa2:270,ha2:270,a1:5}},
  c3:{b:'su',A:{ua:0,fa:0,ha:0,th:0,sh:90,ft:0},B:{ua1:-88,fa1:-88,ha1:-88,ua2:0,fa2:0,ha2:0,th1:0,sh1:90,ft1:0,th2:72,sh2:72,ft2:-15}},
- c4:{b:'hk',A:{},B:{u:32,h:12,ua:65,fa:65,ha:65}}
+ c4:{b:'hk',mp:['neck'],A:{},B:{u:32,h:12,ua:65,fa:65,ha:65}}
 };
 function prepEx(ex){
- const ps=POSES[ex.id];if(ps){ex.b=ps.b;ex.A=ps.A;ex.B=ps.B;ex.M=ps.M;ex.pin=ps.pin;ex.solve=ps.solve;ex.props=ps.props}
+ const ps=POSES[ex.id];if(ps){ex.b=ps.b;ex.A=ps.A;ex.B=ps.B;ex.M=ps.M;ex.pin=ps.pin;ex.solve=ps.solve;ex.ik=ps.ik;ex.props=ps.props}
  const b=BASES[ex.b]||{};
  ex._A=norm({...b,...ex.A});ex._B=norm({...b,...ex.B});ex._M=ex.M?norm({...b,...ex.M}):null;
- ex._p=ex.props||b.props||[];ex._pin=ex.pin||b.pin;ex.solve=ex.solve||b.solve;
+ ex.mp=ps&&ps.mp||ex.mp;ex._p=ex.props||b.props||[];ex._pin=ex.pin||b.pin;ex.solve=ex.solve||b.solve;
  ex._surf=ex._p.includes('mat')?FLOOR-5:FLOOR;return ex;
 }
 EX.forEach(prepEx);
 const EXM=Object.fromEntries(EX.map(e=>[e.id,e]));
 const ease=u=>u<=0?0:u>=1?1:u*u*(3-2*u);
 function poseAt(ex,u){if(ex._M)return u<.5?lerp(ex._A,ex._M,ease(u*2)):lerp(ex._M,ex._B,ease(u*2-1));return lerp(ex._A,ex._B,ease(u))}
+// Bewegungsbahn: zeigt mit einem Pfeil, wohin sich der Körperteil bewegt
+const MPTS=['q1','q2','o1','o2','head','k1','k2','hip','e1','e2'];
+function motionPath(ex){
+ if(ex._mp!=null)return ex._mp;
+ const N=24,tr={},NM=[...new Set([...MPTS,...(ex.mp||[])])];for(const n of NM)tr[n]=[];
+ for(let i=0;i<=N;i++){const P=place(poseAt(ex,i/N),ex).P;for(const n of NM)tr[n].push(P[n])}
+ const len=a=>a.reduce((t,p,i)=>i?t+Math.hypot(p[0]-a[i-1][0],p[1]-a[i-1][1]):0,0);
+ const ord=MPTS.map(n=>[n,len(tr[n])]).sort((a,b)=>b[1]-a[1]);
+ const pick=[];
+ for(const[n,l]of ord){
+  if(l<20||pick.length>=2)break;
+  if(pick.length&&l<ord[0][1]*.75)break;
+  const e=tr[n][N];if(pick.some(m=>Math.hypot(tr[m][N][0]-e[0],tr[m][N][1]-e[1])<24))continue;
+  pick.push(n);
+ }
+ const hl=len(tr.hip);if(hl>15)pick.splice(0,9,'hip');
+ if(ex.mp)pick.splice(0,9,...ex.mp);
+ let svg='';
+ for(const n of pick){
+  // Bahn etwas vom Körper weg versetzen (außen um den Punkt herum)
+  const a=tr[n],pts=a.slice(1,N-1);
+  if(pts.length<3)continue;
+  const d='M'+pts.map(p=>f1(p[0])+' '+f1(p[1])).join('L');
+  const p1=a[N-2],p0=a[N-4],ang=Math.atan2(p1[1]-p0[1],p1[0]-p0[0]);
+  const hx=(k,r)=>f1(p1[0]+Math.cos(ang+k)*r)+' '+f1(p1[1]+Math.sin(ang+k)*r);
+  const hd=`M${hx(2.5,6)}L${hx(0,1.5)}L${hx(-2.5,6)}`;svg+=`<path class="mpo" d="${d}"/><path class="mpo" d="${hd}"/><path class="mp" d="${d}"/><path class="mph" d="${hd}"/>`;
+ }
+ return ex._mp=svg;
+}
 function scene(ex,u,mir){
  if(!ex||!ex._A)return '';
  const A=ex._LA||(ex._LA=place(ex._A,ex));
  const C=u===0?A:place(poseAt(ex,u),ex);
- const inner=`<line class="fl" x1="0" y1="${FLOOR}" x2="200" y2="${FLOOR}"/>`+propSVG(ex._p,A,C)+figSVG(C)+propSVG(ex._p,A,C,1);
+ const inner=`<line class="fl" x1="0" y1="${FLOOR}" x2="200" y2="${FLOOR}"/>`+propSVG(ex._p,A,C)+figSVG(C)+motionPath(ex)+propSVG(ex._p,A,C,1);
  return mir?`<g transform="matrix(-1 0 0 1 200 0)">${inner}</g>`:inner;
 }
 const svgOf=(ex,u,mir)=>`<svg class="fig" viewBox="0 0 200 186" aria-hidden="true">${scene(ex,u,mir)}</svg>`;
